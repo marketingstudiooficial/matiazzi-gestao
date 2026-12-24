@@ -1,7 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,6 +17,25 @@
 </head>
 
 <body>
+
+    <div id="tela-login" class="tela-login">
+    <div class="login-card">
+        <h1>MATIAZZI</h1>
+        <p>Gestão de Jardinagem</p>
+
+        <form id="form-login">
+            <label for="email-login">E-mail</label>
+            <input type="email" id="email-login" required>
+
+            <label for="senha-login">Senha</label>
+            <input type="password" id="senha-login" required>
+
+            <button type="submit">Entrar</button>
+
+            <p id="mensagem-login"></p>
+        </form>
+    </div>
+</div>
 
     <div class="app">
 
@@ -39,6 +58,10 @@
                 <a href="#" id="menu-cobrancas">Cobranças</a>
             </nav>
 
+<button class="botao-sair" onclick="sairDaConta()">
+    Sair da conta
+</button>
+
             <div class="sidebar-footer">
                 Paisagismo e Jardinagem
             </div>
@@ -58,29 +81,6 @@
             <p>Bem-vindo ao painel de gestão da Matiazzi.</p>
         </div>
         </header>
-
-    <section class="painel painel-backup">
-        <h2>Segurança dos Dados</h2>
-        <p>Faça uma cópia de segurança ou restaure seus dados salvos.</p>
-
-        <div class="botoes-backup">
-            <button type="button" onclick="exportarBackup()">
-                Baixar Backup
-            </button>
-
-            <button type="button" onclick="document.getElementById('arquivo-backup').click()">
-                Restaurar Backup
-            </button>
-
-            <input
-                type="file"
-                id="arquivo-backup"
-                accept=".json,application/json"
-                style="display: none;"
-                onchange="restaurarBackup(event)"
-            >
-        </div>
-    </section>
 
     <section class="resumo">
 
@@ -587,6 +587,28 @@
 
 </div>
 
+<section class="painel painel-backup">
+        <h2>Segurança dos Dados</h2>
+        <p>Faça uma cópia de segurança ou restaure seus dados salvos.</p>
+
+        <div class="botoes-backup">
+            <button type="button" onclick="exportarBackup()">
+                Baixar Backup
+            </button>
+
+            <button type="button" onclick="document.getElementById('arquivo-backup').click()">
+                Restaurar Backup
+            </button>
+
+            <input
+                type="file"
+                id="arquivo-backup"
+                accept=".json,application/json"
+                style="display: none;"
+                onchange="restaurarBackup(event)"
+            >
+        </div>
+    </section>
 
 </section>
 
@@ -686,8 +708,35 @@
 </main>
 
     </div>
-<script src="script.js"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js" defer></script>
 
+<!-- MODAL DE EDIÇÃO DE DESPESA -->
+
+<div id="modal-editar-despesa" class="modal">
+    <div class="modal-conteudo">
+
+        <h2>Editar despesa</h2>
+        <p>Altere as informações da despesa.</p>
+
+        <label>Categoria</label>
+        <input type="text" id="editar-categoria-despesa">
+
+        <label>Valor (R$)</label>
+        <input type="number" id="editar-valor-despesa" step="0.01" min="0.01">
+
+        <div class="acoes-modal">
+            <button type="button" onclick="salvarEdicaoDespesa()">
+                Salvar alterações
+            </button>
+
+            <button type="button" onclick="fecharModalDespesa()">
+                Cancelar
+            </button>
+        </div>
+
+    </div>
+</div>
 
 </body>
 

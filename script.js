@@ -16,7 +16,7 @@ const areaOrcamentos = document.getElementById("area-orcamentos");
 let clientes = JSON.parse(localStorage.getItem("matiazzi-clientes")) || [];
 let agendamentos = JSON.parse(localStorage.getItem("matiazzi-agendamentos")) || [];
 let despesas = JSON.parse(localStorage.getItem("matiazzi-despesas")) || [];
-document.getElementById("form-despesa").addEventListener("submit", function(event) {
+document.getElementById("form-despesa").addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const categoria = document.getElementById("categoria-despesa").value;
@@ -28,11 +28,37 @@ document.getElementById("form-despesa").addEventListener("submit", function(even
         return;
     }
 
-    despesas.push({
+    const { data: sessaoData, error: erroSessao } =
+    await window.supabaseClient.auth.getSession();
+
+if (erroSessao || !sessaoData.session) {
+    alert("Sua sessão expirou. Faça login novamente.");
+    return;
+}
+
+const { data: despesaSalva, error } = await window.supabaseClient
+    .from("despesas")
+    .insert({
+        usuario_id: sessaoData.session.user.id,
         categoria: categoria,
         valor: valor,
         data: data
-    });
+    })
+    .select()
+    .single();
+
+if (error) {
+    console.error("Erro ao salvar despesa no Supabase:", error);
+    alert("Não foi possível salvar a despesa na nuvem.");
+    return;
+}
+
+despesas.push({
+    id_supabase: despesaSalva.id,
+    categoria: categoria,
+    valor: valor,
+    data: despesaSalva.data
+});
 
     localStorage.setItem(
         "matiazzi-despesas",
@@ -236,10 +262,29 @@ function editarCliente(indice) {
             }
 
             cliente.nome = nome;
-            cliente.telefone = telefone;
-            cliente.endereco = endereco;
-            cliente.tipo = tipo;
-            cliente.valor = valor;
+cliente.telefone = telefone;
+cliente.endereco = endereco;
+cliente.tipo = tipo;
+cliente.valor = valor;
+
+if (cliente.id_supabase) {
+    window.supabaseClient
+        .from("clientes")
+        .update({
+            nome: nome,
+            telefone: telefone,
+            endereco: endereco,
+            tipo: tipo,
+            valor: valor
+        })
+        .eq("id", cliente.id_supabase)
+        .then(({ error }) => {
+            if (error) {
+                console.error("Erro ao atualizar cliente no Supabase:", error);
+                alert("Cliente atualizado localmente, mas houve erro na nuvem.");
+            }
+        });
+}
 
             localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
 
@@ -254,16 +299,38 @@ function editarCliente(indice) {
 }
 
 
-function excluirCliente(indice) {
-    if (confirm("Deseja realmente excluir este cliente?")) {
-        clientes.splice(indice, 1);
+async function excluirCliente(indice) {
 
-        localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
-
-        mostrarClientes();
-atualizarDesempenhoClientes();
-carregarClientesAgendamento();
+    if (!confirm("Deseja realmente excluir este cliente?")) {
+        return;
     }
+
+    const cliente = clientes[indice];
+
+    if (cliente.id_supabase) {
+
+        const { error } = await window.supabaseClient
+            .from("clientes")
+            .delete()
+            .eq("id", cliente.id_supabase);
+
+        if (error) {
+            console.error("Erro ao excluir cliente no Supabase:", error);
+            alert("Não foi possível excluir o cliente da nuvem.");
+            return;
+        }
+    }
+
+    clientes.splice(indice, 1);
+
+    localStorage.setItem(
+        "matiazzi-clientes",
+        JSON.stringify(clientes)
+    );
+
+    mostrarClientes();
+    atualizarDesempenhoClientes();
+    carregarClientesAgendamento();
 }
 
 
@@ -887,7 +954,7 @@ atualizarRankingClientes();
 
 const formAgendamento = document.getElementById("form-agendamento");
 
-formAgendamento.addEventListener("submit", function(event) {
+formAgendamento.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const indiceCliente = document.getElementById("cliente-agendamento").value;
@@ -912,7 +979,41 @@ pagamento: document.getElementById("pagamento-agendamento").value,
 formaPagamento: document.getElementById("forma-pagamento-agendamento").value
     };
 
+const { data: sessaoData, error: erroSessao } =
+    await window.supabaseClient.auth.getSession();
+
+if (erroSessao || !sessaoData.session) {
+    alert("Sua sessão expirou. Faça login novamente.");
+    return;
+}
+
+const { data, error } = await window.supabaseClient
+    .from("agendamentos")
+    .insert({
+        usuario_id: sessaoData.session.user.id,
+        cliente_id: cliente.id_supabase || null,
+        cliente_nome: cliente.nome,
+        servico: agendamento.servico,
+        data: agendamento.data,
+        horario: agendamento.horario,
+        valor: agendamento.valor,
+        status: agendamento.status,
+        pagamento: agendamento.pagamento,
+        forma_pagamento: agendamento.formaPagamento
+    })
+    .select()
+    .single();
+
+if (error) {
+    console.error("Erro ao salvar agendamento no Supabase:", error);
+    alert("Não foi possível salvar o agendamento na nuvem.");
+    return;
+}
+
+agendamento.id_supabase = data.id;
+
     agendamentos.push(agendamento);
+
 
 localStorage.setItem("matiazzi-agendamentos", JSON.stringify(agendamentos));
 
@@ -953,8 +1054,26 @@ atualizarRankingClientes();
 
 // EXCLUIR AGENDAMENTO
 
-function excluirAgendamento(indice) {
+async function excluirAgendamento(indice) {
     if (confirm("Deseja realmente excluir este agendamento?")) {
+                const agendamento = agendamentos[indice];
+
+        if (!agendamento) {
+            return;
+        }
+
+        if (agendamento.id_supabase) {
+            const { error } = await window.supabaseClient
+                .from("agendamentos")
+                .delete()
+                .eq("id", agendamento.id_supabase);
+
+            if (error) {
+                console.error("Erro ao excluir agendamento no Supabase:", error);
+                alert("Não foi possível excluir o agendamento da nuvem.");
+                return;
+            }
+        }
         agendamentos.splice(indice, 1);
 
         localStorage.setItem(
@@ -1091,7 +1210,7 @@ if (!servicosOpcoes.includes(agendamento.servico)) {
     });
 
     document.getElementById("form-editar-agendamento")
-        .addEventListener("submit", function(event) {
+        .addEventListener("submit", async function(event) {
             event.preventDefault();
 
             const formulario = event.target;
@@ -1109,6 +1228,25 @@ if (!servicosOpcoes.includes(agendamento.servico)) {
             agendamento.valor = novoValor;
             agendamento.status = formulario.elements.status.value;
             agendamento.pagamento = formulario.elements.pagamento.value;
+            if (agendamento.id_supabase) {
+    const { error } = await window.supabaseClient
+        .from("agendamentos")
+        .update({
+            servico: agendamento.servico,
+            data: agendamento.data,
+            horario: agendamento.horario,
+            valor: agendamento.valor,
+            status: agendamento.status,
+            pagamento: agendamento.pagamento
+        })
+        .eq("id", agendamento.id_supabase);
+
+    if (error) {
+        console.error("Erro ao atualizar agendamento no Supabase:", error);
+        alert("Erro ao atualizar na nuvem. As alterações não foram salvas.");
+        return;
+    }
+}
 
             localStorage.setItem(
                 "matiazzi-agendamentos",
@@ -1873,19 +2011,41 @@ function mostrarDespesas() {
             <p>Data: ${item.despesa.data.split("-").reverse().join("/")}</p>
             <p>Valor: R$ ${Number(item.despesa.valor).toFixed(2).replace(".", ",")}</p>
 
-            <button class="btn-excluir-despesa" onclick="excluirDespesa(${item.indice})">
+            <button onclick="editarDespesa(${item.indice})">
+    ✏️ Editar
+</button>
+
+<button class="btn-excluir-despesa" onclick="excluirDespesa(${item.indice})">
     <span>🗑</span> Excluir
 </button>
         </div>
     `).join("");
 }
 
-function excluirDespesa(indice) {
+// EXCLUIR DESPESA
+
+async function excluirDespesa(indice) {
+
+    const despesa = despesas[indice];
+
+    if (!despesa) return;
+
     const confirmar = confirm(
         "Deseja realmente excluir esta despesa?"
     );
 
     if (!confirmar) return;
+
+    const { error } = await window.supabaseClient
+        .from("despesas")
+        .delete()
+        .eq("id", despesa.id_supabase);
+
+    if (error) {
+        console.error("Erro ao excluir despesa:", error);
+        alert("Não foi possível excluir a despesa.");
+        return;
+    }
 
     despesas.splice(indice, 1);
 
@@ -1896,6 +2056,87 @@ function excluirDespesa(indice) {
 
     mostrarDespesas();
     atualizarResumoDespesas();
+
+    atualizarFinanceiro();
+
+    alert("Despesa excluída com sucesso!");
+}
+
+function editarDespesa(indice) {
+
+    const despesa = despesas[indice];
+
+    if (!despesa) return;
+
+    window.indiceDespesaEmEdicao = indice;
+
+    document.getElementById("editar-categoria-despesa").value =
+        despesa.categoria;
+
+    document.getElementById("editar-valor-despesa").value =
+        despesa.valor;
+
+    document.getElementById("modal-editar-despesa").style.display =
+        "flex";
+}
+
+function fecharModalDespesa() {
+
+    document.getElementById("modal-editar-despesa").style.display =
+        "none";
+
+    window.indiceDespesaEmEdicao = null;
+}
+
+
+async function salvarEdicaoDespesa() {
+
+    const indice = window.indiceDespesaEmEdicao;
+    const despesa = despesas[indice];
+
+    if (!despesa) return;
+
+    const categoria = document
+        .getElementById("editar-categoria-despesa")
+        .value.trim();
+
+    const valor = Number(
+        document.getElementById("editar-valor-despesa").value
+    );
+
+    if (!categoria || !Number.isFinite(valor) || valor <= 0) {
+        alert("Preencha os campos corretamente.");
+        return;
+    }
+
+    const { error } = await window.supabaseClient
+        .from("despesas")
+        .update({
+            categoria: categoria,
+            valor: valor
+        })
+        .eq("id", despesa.id_supabase);
+
+    if (error) {
+        console.error("Erro ao editar despesa:", error);
+        alert("Não foi possível atualizar a despesa.");
+        return;
+    }
+
+    despesa.categoria = categoria;
+    despesa.valor = valor;
+
+    localStorage.setItem(
+        "matiazzi-despesas",
+        JSON.stringify(despesas)
+    );
+
+    fecharModalDespesa();
+
+    mostrarDespesas();
+    atualizarResumoDespesas();
+
+    alert("Despesa atualizada com sucesso!");
 }
 
 function atualizarResumoDespesas() {
@@ -2138,7 +2379,7 @@ function carregarClientesOrcamento() {
 
 // SALVAR NOVO ORÇAMENTO
 
-document.getElementById("form-orcamento").addEventListener("submit", function(event) {
+document.getElementById("form-orcamento").addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -2154,7 +2395,40 @@ document.getElementById("form-orcamento").addEventListener("submit", function(ev
         status: status
     };
 
-    orcamentos.push(novoOrcamento);
+    const { data: sessaoData, error: erroSessao } =
+    await window.supabaseClient.auth.getSession();
+
+if (erroSessao || !sessaoData.session) {
+    alert("Sua sessão expirou. Faça login novamente.");
+    return;
+}
+
+const clienteEncontrado = clientes.find(c =>
+    c.nome.toLowerCase() === cliente.toLowerCase()
+);
+
+const { data, error } = await window.supabaseClient
+    .from("orcamentos")
+    .insert({
+        usuario_id: sessaoData.session.user.id,
+        cliente_id: clienteEncontrado?.id_supabase || null,
+        cliente_nome: cliente,
+        servico: servico,
+        valor: Number(valor),
+        status: status
+    })
+    .select()
+    .single();
+
+if (error) {
+    console.error("Erro ao salvar orçamento no Supabase:", error);
+    alert("Não foi possível salvar o orçamento na nuvem.");
+    return;
+}
+
+novoOrcamento.id_supabase = data.id;
+
+orcamentos.push(novoOrcamento);
 
     localStorage.setItem("matiazzi-orcamentos", JSON.stringify(orcamentos));
 
@@ -2228,9 +2502,29 @@ ${orcamento.status === "Aprovado" ? `
 
 // EXCLUIR ORÇAMENTO
 
-function excluirOrcamento(indice) {
+async function excluirOrcamento(indice) {
+
+    const orcamento = orcamentos[indice];
+
+    if (!orcamento) {
+        return;
+    }
 
     if (confirm("Deseja realmente excluir este orçamento?")) {
+
+        if (orcamento.id_supabase) {
+
+            const { error } = await window.supabaseClient
+                .from("orcamentos")
+                .delete()
+                .eq("id", orcamento.id_supabase);
+
+            if (error) {
+                console.error("Erro ao excluir orçamento no Supabase:", error);
+                alert("Não foi possível excluir o orçamento na nuvem.");
+                return;
+            }
+        }
 
         orcamentos.splice(indice, 1);
 
@@ -2238,10 +2532,10 @@ function excluirOrcamento(indice) {
 
         mostrarOrcamentos();
 
+        atualizarTotalOrcamentosPendentes();
+
         alert("Orçamento excluído com sucesso!");
-
     }
-
 }
 
 function atualizarTotalOrcamentosPendentes() {
@@ -2363,7 +2657,7 @@ function editarOrcamento(indice) {
         fundo.remove();
     };
 
-    document.getElementById("salvar-edicao-orcamento").onclick = function() {
+    document.getElementById("salvar-edicao-orcamento").onclick = async function() {
 
         const novoServico = document.getElementById("editar-servico-orcamento").value.trim();
 
@@ -2384,6 +2678,23 @@ function editarOrcamento(indice) {
         orcamento.servico = novoServico;
         orcamento.valor = Number(novoValor);
         orcamento.status = novoStatus;
+        if (orcamento.id_supabase) {
+
+    const { error } = await window.supabaseClient
+        .from("orcamentos")
+        .update({
+            servico: orcamento.servico,
+            valor: orcamento.valor,
+            status: orcamento.status
+        })
+        .eq("id", orcamento.id_supabase);
+
+    if (error) {
+        console.error("Erro ao atualizar orçamento no Supabase:", error);
+        alert("Erro ao atualizar orçamento na nuvem.");
+        return;
+    }
+}
 
         localStorage.setItem("matiazzi-orcamentos", JSON.stringify(orcamentos));
 
@@ -2399,14 +2710,31 @@ function editarOrcamento(indice) {
 
 // ALTERAR STATUS DO ORÇAMENTO
 
-function alterarStatusOrcamento(indice, novoStatus) {
+async function alterarStatusOrcamento(indice, novoStatus) {
+    const orcamento = orcamentos[indice];
 
-    orcamentos[indice].status = novoStatus;
+    if (!orcamento) {
+        return;
+    }
+
+    if (orcamento.id_supabase) {
+        const { error } = await window.supabaseClient
+            .from("orcamentos")
+            .update({ status: novoStatus })
+            .eq("id", orcamento.id_supabase);
+
+        if (error) {
+            console.error("Erro ao atualizar status do orçamento no Supabase:", error);
+            alert("Não foi possível atualizar o status na nuvem.");
+            return;
+        }
+    }
+
+    orcamento.status = novoStatus;
 
     localStorage.setItem("matiazzi-orcamentos", JSON.stringify(orcamentos));
 
     mostrarOrcamentos();
-
 }
 
 
@@ -2944,9 +3272,333 @@ if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./service-worker.js")
             .then(function() {
                 console.log("Matiazzi Gestão preparado para instalação.");
+                console.log("TESTE DO SCRIPT ATUALIZADO");
             })
             .catch(function(erro) {
                 console.error("Erro ao ativar o aplicativo:", erro);
             });
     });
+}
+
+// LOGIN COM SUPABASE
+
+const formLogin = document.getElementById("form-login");
+const telaLogin = document.getElementById("tela-login");
+const mensagemLogin = document.getElementById("mensagem-login");
+// VERIFICAR SESSÃO AO ABRIR O APLICATIVO
+
+async function verificarSessao() {
+    console.log("VERIFICANDO SESSÃO...");
+    const { data, error } = await window.supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        console.log("NÃO EXISTE SESSÃO:", error);
+        telaLogin.style.display = "flex";
+        return;
+    }
+
+    telaLogin.style.display = "none";
+
+    await carregarClientesSupabase();
+    await carregarOrcamentosSupabase();
+    await carregarAgendamentosSupabase();
+    await carregarDespesasSupabase();
+}
+
+verificarSessao();
+console.log("CHAMADA DA VERIFICAÇÃO EXECUTADA.");
+
+formLogin.addEventListener("submit", async function(event) {
+    console.log("Evento de login iniciado.");
+    event.preventDefault();
+
+    const email = document.getElementById("email-login").value;
+    const senha = document.getElementById("senha-login").value;
+
+    mensagemLogin.textContent = "Verificando acesso...";
+
+    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: senha
+    });
+
+    if (error) {
+        mensagemLogin.textContent = "E-mail ou senha incorretos.";
+        console.error("Erro no login:", error);
+        return;
+    }
+
+    telaLogin.style.display = "none";
+
+    await carregarClientesSupabase();
+    await carregarOrcamentosSupabase();
+    await carregarAgendamentosSupabase();
+    await carregarDespesasSupabase();
+
+console.log("Iniciando carregamento das despesas após login...");
+console.log("Login realizado com sucesso:", data.user.email);
+});
+
+// SINCRONIZAR CLIENTES COM O SUPABASE
+
+async function sincronizarClientesSupabase() {
+
+    const { data: sessaoData, error: erroSessao } =
+        await window.supabaseClient.auth.getSession();
+
+    if (erroSessao || !sessaoData.session) {
+        console.error("Usuário não autenticado.");
+        return;
+    }
+
+    const usuarioId = sessaoData.session.user.id;
+
+    for (const cliente of clientes) {
+
+        if (cliente.id_supabase) {
+            continue;
+        }
+
+        const { data, error } = await window.supabaseClient
+            .from("clientes")
+            .insert({
+                usuario_id: usuarioId,
+                nome: cliente.nome,
+                telefone: cliente.telefone,
+                endereco: cliente.endereco,
+                tipo: cliente.tipo,
+                valor: cliente.valor
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error("Erro ao sincronizar cliente:", error);
+            continue;
+        }
+
+        cliente.id_supabase = data.id;
+    }
+
+    localStorage.setItem(
+        "matiazzi-clientes",
+        JSON.stringify(clientes)
+    );
+
+    console.log("Sincronização de clientes concluída.");
+}
+
+// CARREGAR CLIENTES DO SUPABASE
+
+async function carregarClientesSupabase() {
+
+    const { data: sessaoData, error: erroSessao } =
+        await window.supabaseClient.auth.getSession();
+
+    if (erroSessao || !sessaoData.session) {
+        console.error("Usuário não autenticado.");
+        return;
+    }
+
+    const usuarioId = sessaoData.session.user.id;
+
+    const { data, error } = await window.supabaseClient
+        .from("clientes")
+        .select("*")
+        .eq("usuario_id", usuarioId)
+        .order("nome", { ascending: true });
+
+    if (error) {
+        console.error("Erro ao carregar clientes:", error);
+        alert("Erro ao carregar clientes da nuvem.");
+        return;
+    }
+
+    clientes = data.map(registro => ({
+        id_supabase: registro.id,
+        nome: registro.nome,
+        telefone: registro.telefone,
+        endereco: registro.endereco,
+        tipo: registro.tipo,
+        valor: Number(registro.valor)
+    }));
+
+    localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
+
+    mostrarClientes();
+
+    console.log("Clientes carregados do Supabase:", clientes.length);
+}
+
+
+// CARREGAR ORÇAMENTOS DO SUPABASE
+
+async function carregarOrcamentosSupabase() {
+
+    const { data: sessaoData, error: erroSessao } =
+        await window.supabaseClient.auth.getSession();
+
+    if (erroSessao || !sessaoData.session) {
+        console.error("Usuário não autenticado.");
+        return;
+    }
+
+    const usuarioId = sessaoData.session.user.id;
+
+    const { data, error } = await window.supabaseClient
+        .from("orcamentos")
+        .select("*")
+        .eq("usuario_id", usuarioId)
+        .order("criado_em", { ascending: false });
+
+    if (error) {
+        console.error("Erro ao carregar orçamentos:", error);
+        alert("Erro ao carregar orçamentos da nuvem.");
+        return;
+    }
+
+    orcamentos = data.map(registro => ({
+        id_supabase: registro.id,
+        cliente: registro.cliente_nome,
+        servico: registro.servico,
+        valor: Number(registro.valor),
+        status: registro.status,
+        convertido: registro.convertido
+    }));
+
+    localStorage.setItem("matiazzi-orcamentos", JSON.stringify(orcamentos));
+
+    mostrarOrcamentos();
+    atualizarTotalOrcamentosPendentes();
+
+    console.log("Orçamentos carregados do Supabase:", orcamentos.length);
+}
+
+// CARREGAR AGENDAMENTOS DO SUPABASE
+
+async function carregarAgendamentosSupabase() {
+
+    const { data: sessaoData, error: erroSessao } =
+        await window.supabaseClient.auth.getSession();
+
+    if (erroSessao || !sessaoData.session) {
+        console.error("Usuário não autenticado.");
+        return;
+    }
+
+    const usuarioId = sessaoData.session.user.id;
+
+    const { data, error } = await window.supabaseClient
+        .from("agendamentos")
+        .select("*")
+        .eq("usuario_id", usuarioId)
+        .order("data", { ascending: true });
+
+    if (error) {
+        console.error("Erro ao carregar agendamentos:", error);
+        alert("Erro ao carregar agendamentos da nuvem.");
+        return;
+    }
+
+    agendamentos = data.map(registro => {
+
+        const clienteEncontrado = clientes.find(cliente =>
+            cliente.id_supabase === registro.cliente_id
+        );
+
+        return {
+            id_supabase: registro.id,
+            cliente: registro.cliente_nome,
+            endereco: clienteEncontrado
+                ? clienteEncontrado.endereco
+                : "",
+            servico: registro.servico,
+            data: registro.data,
+            horario: registro.horario,
+            valor: Number(registro.valor),
+            status: registro.status,
+            pagamento: registro.pagamento,
+            formaPagamento: registro.forma_pagamento,
+            dataRecebimento: registro.data_pagamento
+        };
+    });
+
+    localStorage.setItem(
+        "matiazzi-agendamentos",
+        JSON.stringify(agendamentos)
+    );
+
+    mostrarAgendamentos();
+    mostrarProximosAgendamentos();
+    atualizarAtividadesDia();
+    mostrarManutencoesProximas();
+    atualizarFinanceiro();
+    atualizarRankingClientes();
+    mostrarCalendarioMensal();
+
+    console.log("Agendamentos carregados do Supabase:", agendamentos.length);
+}
+
+async function carregarDespesasSupabase() {
+
+    const { data: sessaoData, error: erroSessao } =
+        await window.supabaseClient.auth.getSession();
+
+    if (erroSessao || !sessaoData.session) {
+        console.error("Usuário não autenticado.");
+        return;
+    }
+
+    const usuarioId = sessaoData.session.user.id;
+
+    const { data, error } = await window.supabaseClient
+        .from("despesas")
+        .select("*")
+        .eq("usuario_id", usuarioId)
+        .order("data", { ascending: false });
+
+    if (error) {
+        console.error("Erro ao carregar despesas:", error);
+        alert("Erro ao carregar despesas da nuvem.");
+        return;
+    }
+
+    despesas = data.map(registro => ({
+        id_supabase: registro.id,
+        categoria: registro.categoria,
+        valor: Number(registro.valor),
+        data: registro.data
+    }));
+
+    localStorage.setItem(
+        "matiazzi-despesas",
+        JSON.stringify(despesas)
+    );
+
+    mostrarDespesas();
+    atualizarResumoDespesas();
+
+    console.log("Despesas carregadas do Supabase:", despesas.length);
+}
+
+// SAIR DA CONTA
+
+async function sairDaConta() {
+
+    const { error } = await window.supabaseClient.auth.signOut();
+
+    if (error) {
+        console.error("Erro ao sair da conta:", error);
+        alert("Não foi possível sair da conta.");
+        return;
+    }
+
+    telaLogin.style.display = "flex";
+
+    document.getElementById("email-login").value = "";
+    document.getElementById("senha-login").value = "";
+
+    mensagemLogin.textContent = "";
+
+    console.log("Sessão encerrada com sucesso.");
 }

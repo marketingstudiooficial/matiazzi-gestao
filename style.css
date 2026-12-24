@@ -26,48 +26,52 @@ body {
     min-width: 250px;
     background: linear-gradient(180deg, #173b29 0%, #10291d 100%);
     color: white;
-    padding: 30px 20px;
+    padding: 30px 18px;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    box-shadow: 4px 0 18px rgba(16, 41, 29, 0.08);
+    box-shadow: 4px 0 18px rgba(16, 41, 29, 0.10);
 }
 
 .logo {
     text-align: center;
-    padding: 10px 0 45px;
+    padding: 12px 0 40px;
 }
 
 .logo h2 {
-    font-size: 25px;
+    font-size: 26px;
+    font-weight: 800;
     letter-spacing: 3px;
+    margin-bottom: 8px;
 }
 
 .logo span {
-    font-size: 12px;
-    letter-spacing: 5px;
+    font-size: 11px;
+    letter-spacing: 4px;
     color: #b7cbb9;
 }
 
 .sidebar nav {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 }
 
 .sidebar nav a {
     text-decoration: none;
     color: #dce8dd;
-    padding: 15px;
-    border-radius: 8px;
-    transition: 0.3s;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s ease;
 }
 
 .sidebar nav a:hover,
 .sidebar nav a.ativo {
     background: linear-gradient(135deg, #315c40, #3d704d);
-    color: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     transform: translateX(3px);
 }
 
@@ -87,15 +91,20 @@ body {
 }
 
 .topo {
-    margin-bottom: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e3ebe4;
 }
 
 .topo h1 {
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 800;
-    letter-spacing: -0.8px;
+    letter-spacing: -1px;
     color: #173b29;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     line-height: 1.2;
 }
 
@@ -119,28 +128,33 @@ body {
 }
 
 .card {
-    background: #ffffff;
-    padding: 25px;
+    position: relative;
+    background: linear-gradient(145deg, #ffffff, #f7faf7);
+    padding: 26px;
     border-radius: 16px;
-    border: 1px solid #e5ebe5;
-    box-shadow: 0 4px 16px rgba(30, 60, 40, 0.05);
+    border: 1px solid #e3ebe4;
+    border-top: 4px solid #198754;
+    box-shadow: 0 5px 18px rgba(23, 61, 43, 0.07);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
 }
 
 .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(30, 60, 40, 0.08);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(23, 61, 43, 0.12);
 }
 
 .card span {
-    color: #78847b;
+    color: #637368;
     font-size: 14px;
+    font-weight: 600;
 }
 
 .card h2 {
-    margin-top: 18px;
-    font-size: 25px;
-    color: #214b31;
+    margin-top: 16px;
+    font-size: 27px;
+    font-weight: 700;
+    color: #214b35;
 }
 
 /* PAINEL */
@@ -701,13 +715,32 @@ body {
 .card-financeiro {
     position: relative;
     background: linear-gradient(145deg, #ffffff, #f7faf7);
-    padding: 30px;
-    border-radius: 18px;
+    padding: 26px;
+    border-radius: 16px;
     border: 1px solid #e3ebe4;
-    box-shadow: 0 8px 25px rgba(23, 61, 43, 0.06);
-    transition: all 0.3s ease;
-    overflow: hidden;
     border-top: 4px solid #198754;
+    box-shadow: 0 5px 18px rgba(23, 61, 43, 0.07);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.card-financeiro:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(23, 61, 43, 0.12);
+}
+
+.card-financeiro h3 {
+    color: #637368;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.card-financeiro p {
+    color: #214b35;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
 }
 
 .card-financeiro:hover {
@@ -2304,4 +2337,218 @@ body {
     border: 2px solid #315c40;
     background: #e8f1e9;
     box-shadow: 0 0 0 2px rgba(49, 92, 64, 0.12);
+}
+
+
+/* TELA DE LOGIN */
+
+.tela-login {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #eaf0eb, #f5f7f4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.login-card {
+    background: linear-gradient(145deg, #ffffff, #f9fbf9);
+    width: 100%;
+    max-width: 410px;
+    padding: 42px 34px;
+    border-radius: 20px;
+    border: 1px solid #e3ebe4;
+    box-shadow: 0 15px 45px rgba(23, 61, 43, 0.12);
+}
+
+.login-card h1 {
+    text-align: center;
+    color: #173b29;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+.login-card > p {
+    text-align: center;
+    color: #718078;
+    font-size: 14px;
+    margin-bottom: 32px;
+}
+
+.login-card label {
+    display: block;
+    margin: 17px 0 8px;
+    color: #26382d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #d5ded7;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-card input:focus {
+    border-color: #245b3e;
+    box-shadow: 0 0 0 3px rgba(36, 91, 62, 0.10);
+}
+
+.login-card button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 28px;
+    background: linear-gradient(135deg, #245b3e, #173b29);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.login-card button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(23, 61, 43, 0.20);
+}
+
+#mensagem-login {
+    margin-top: 15px;
+    text-align: center;
+    color: #c0392b;
+}
+
+
+/* MODAL DE EDIÇÃO DE DESPESA */
+
+#modal-editar-despesa {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#modal-editar-despesa .modal-conteudo {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+#modal-editar-despesa h2 {
+    margin-bottom: 8px;
+    color: #214b35;
+}
+
+#modal-editar-despesa p {
+    color: #777;
+    margin-bottom: 22px;
+}
+
+#modal-editar-despesa label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: #333;
+}
+
+#modal-editar-despesa input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid #d8ded9;
+    border-radius: 8px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+#modal-editar-despesa input:focus {
+    outline: none;
+    border-color: #397653;
+    box-shadow: 0 0 0 3px rgba(57, 118, 83, 0.12);
+}
+
+#modal-editar-despesa .acoes-modal {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+#modal-editar-despesa .acoes-modal button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#modal-editar-despesa .acoes-modal button:first-child {
+    background: #214b35;
+    color: white;
+}
+
+#modal-editar-despesa .acoes-modal button:last-child {
+    background: #e9ece9;
+    color: #333;
+}
+
+/* BOTÕES DE AÇÃO DAS DESPESAS */
+
+#lista-despesas button[onclick*="editarDespesa"] {
+    background: #214b35;
+    color: #ffffff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#lista-despesas button[onclick*="editarDespesa"]:hover {
+    background: #2e6849;
+    transform: translateY(-1px);
+}
+
+/* BOTÃO SAIR DA CONTA */
+
+.botao-sair {
+    width: 100%;
+    margin-top: 25px;
+    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #dce8dd;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.botao-sair:hover {
+    background: rgba(192, 57, 43, 0.18);
+    border-color: rgba(231, 76, 60, 0.45);
+    color: #ffffff;
+    transform: translateX(3px);
 }
