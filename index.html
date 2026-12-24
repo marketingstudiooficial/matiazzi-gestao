@@ -1,0 +1,694 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Matiazzi Gestão</title>
+
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#214b31">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- MENU LATERAL -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>MATIAZZI</h2>
+                <span>GESTÃO</span>
+            </div>
+
+            <nav>
+                <a href="#" class="ativo" id="menu-visao-geral">Visão Geral</a>
+                <a href="#" id="menu-clientes">Clientes</a>
+                <a href="#" id="menu-agendamentos">Agendamentos</a>
+                <a href="#" id="menu-historico">Histórico</a>
+                <a href="#" id="menu-orcamentos">Orçamentos</a>
+                <a href="#" id="menu-financeiro">Financeiro</a>
+                <a href="#" id="menu-cobrancas">Cobranças</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                Paisagismo e Jardinagem
+            </div>
+
+        </aside>
+
+
+        <!-- CONTEÚDO PRINCIPAL -->
+
+        <main class="conteudo">
+            
+<div id="area-visao-geral">
+
+    <header class="topo">
+        <div>
+            <h1>Visão Geral</h1>
+            <p>Bem-vindo ao painel de gestão da Matiazzi.</p>
+        </div>
+        </header>
+
+    <section class="painel painel-backup">
+        <h2>Segurança dos Dados</h2>
+        <p>Faça uma cópia de segurança ou restaure seus dados salvos.</p>
+
+        <div class="botoes-backup">
+            <button type="button" onclick="exportarBackup()">
+                Baixar Backup
+            </button>
+
+            <button type="button" onclick="document.getElementById('arquivo-backup').click()">
+                Restaurar Backup
+            </button>
+
+            <input
+                type="file"
+                id="arquivo-backup"
+                accept=".json,application/json"
+                style="display: none;"
+                onchange="restaurarBackup(event)"
+            >
+        </div>
+    </section>
+
+    <section class="resumo">
+
+        <div class="card">
+            <span>Clientes cadastrados</span>
+            <h2 id="total-clientes">0</h2>
+        </div>
+
+        <div class="card">
+    <span>Agendamentos hoje</span>
+    <h2 id="agendamentos-hoje">0</h2>
+</div>
+
+        <div class="card">
+    <span>Valores a receber</span>
+    <h2 id="valores-a-receber">R$ 0,00</h2>
+</div>
+
+        <div class="card">
+    <span>Orçamentos pendentes</span>
+    <h2 id="orcamentos-pendentes">0</h2>
+</div>
+
+    </section>
+
+    <section class="painel">
+        <h2>Bem-vindo ao Matiazzi Gestão</h2>
+        <p>
+            Organize seus clientes, serviços, agendamentos
+            e finanças em um único lugar.
+        </p>
+    </section>
+
+    <section class="financeiro-resumo">
+
+    <div class="card-financeiro">
+        <h3>Faturamento do Mês</h3>
+        <p id="faturamento-geral">R$ 0,00</p>
+    </div>
+
+    <div class="card-financeiro">
+        <h3>Valores Recebidos</h3>
+        <p id="recebidos-geral">R$ 0,00</p>
+    </div>
+
+    <div class="card-financeiro">
+        <h3>Valores Pendentes</h3>
+        <p id="pendentes-geral">R$ 0,00</p>
+    </div>
+
+<div class="card-financeiro">
+    <h3>Lucro Líquido</h3>
+    <p id="lucro-geral">R$ 0,00</p>
+</div>
+
+</section>
+
+<section class="painel painel-proximos-agendamentos">
+    <h2>Próximos Agendamentos</h2>
+    <p>Confira os próximos serviços programados.</p>
+
+    <div id="lista-proximos-agendamentos">
+        <p>Nenhum agendamento próximo.</p>
+    </div>
+</section>
+
+<section class="painel painel-atividades-dia">
+    <h2>Atividades do Dia</h2>
+    <p>Acompanhe a situação dos serviços programados para hoje.</p>
+
+    <div class="atividades-resumo">
+        <div class="atividade-item">
+            <span>Agendados</span>
+            <strong id="atividades-agendados">0</strong>
+        </div>
+
+        <div class="atividade-item">
+            <span>Confirmados</span>
+            <strong id="atividades-confirmados">0</strong>
+        </div>
+
+        <div class="atividade-item">
+            <span>Concluídos</span>
+            <strong id="atividades-concluidos">0</strong>
+        </div>
+
+        <div class="atividade-item">
+            <span>Cancelados</span>
+            <strong id="atividades-cancelados">0</strong>
+        </div>
+    </div>
+</section>
+
+<section class="painel painel-manutencoes">
+    <h2>Manutenções Próximas</h2>
+    <p>Clientes que estão próximos da próxima manutenção.</p>
+
+    <div id="lista-manutencoes-proximas">
+        <p>Nenhuma manutenção próxima.</p>
+    </div>
+</section>
+
+<section class="painel painel-desempenho-clientes">
+    <h2>Desempenho dos Clientes</h2>
+    <p>Confira a distribuição dos clientes por tipo de atendimento.</p>
+
+    <div class="desempenho-resumo">
+
+        <div class="desempenho-item">
+            <span>Total de Clientes</span>
+            <strong id="desempenho-total">0</strong>
+        </div>
+
+        <div class="desempenho-item">
+            <span>Semanais</span>
+            <strong id="desempenho-semanal">0</strong>
+        </div>
+
+        <div class="desempenho-item">
+            <span>Mensais</span>
+            <strong id="desempenho-mensal">0</strong>
+        </div>
+
+        <div class="desempenho-item">
+            <span>A cada 45 dias</span>
+            <strong id="desempenho-45-dias">0</strong>
+        </div>
+
+        <div class="desempenho-item">
+            <span>Avulsos</span>
+            <strong id="desempenho-avulso">0</strong>
+        </div>
+
+    </div>
+</section>
+
+<section class="painel painel-ranking-clientes">
+    <h2>Ranking de Clientes</h2>
+    <p>Clientes que mais geraram valores recebidos para a Matiazzi.</p>
+
+    <div id="lista-ranking-clientes">
+        <p>Nenhum atendimento recebido registrado.</p>
+    </div>
+</section>
+
+</div>
+
+<section class="painel tela-oculta" id="area-clientes">
+
+    <h2>Cadastro de Clientes</h2>
+
+    <p>Cadastre e organize os clientes da Matiazzi.</p>
+
+    <form id="form-cliente">
+
+        <label>Nome do cliente</label>
+        <input type="text" id="nome-cliente" placeholder="Nome completo" required>
+
+        <label>Telefone / WhatsApp</label>
+        <input type="tel" id="telefone-cliente" placeholder="(43) 99999-9999" required>
+
+        <label>Endereço</label>
+        <input type="text" id="endereco-cliente" placeholder="Endereço do cliente">
+
+        <label>Tipo de atendimento</label>
+        <select id="tipo-cliente">
+    <option value="Semanal">Semanal</option>
+    <option value="Mensal">Mensal</option>
+    <option value="A cada 45 dias">A cada 45 dias</option>
+    <option value="Avulso">Avulso</option>
+</select>
+
+        <label>Valor do serviço (R$)</label>
+        <input type="number" id="valor-cliente" placeholder="0,00" min="0" step="0.01" required>
+
+        <button type="submit">Cadastrar Cliente</button>
+
+    </form>
+
+    <div id="lista-clientes">
+        <h3>Clientes cadastrados</h3>
+    </div>
+
+</section>
+
+<!-- TELA DE AGENDAMENTOS -->
+
+<section class="painel tela-oculta" id="area-agendamentos">
+
+    <h2>Agendamentos</h2>
+
+    <p>Organize os serviços e acompanhe os atendimentos.</p>
+
+    <!-- AGENDA DO DIA -->
+
+<div class="agenda-diaria">
+
+    <h3>Agenda do Dia</h3>
+
+    <label for="data-filtro-agenda">Escolha a data:</label>
+
+    <input type="date" id="data-filtro-agenda">
+
+    <div id="lista-agenda-diaria">
+        <p>Selecione uma data para visualizar os atendimentos.</p>
+    </div>
+
+</div>
+
+<!-- AGENDA SEMANAL E MENSAL -->
+
+<div class="agenda-periodo">
+
+    <h3>Agenda Semanal e Mensal</h3>
+
+    <label for="tipo-visualizacao">Visualizar:</label>
+
+    <select id="tipo-visualizacao">
+        <option value="semana">Agenda Semanal</option>
+        <option value="mes">Agenda Mensal</option>
+    </select>
+
+    <label for="data-periodo">Escolha uma data:</label>
+
+    <input type="date" id="data-periodo">
+
+    <div id="lista-agenda-periodo">
+        <p>Escolha o período para visualizar os atendimentos.</p>
+    </div>
+
+    </div>
+
+    <!-- CALENDÁRIO VISUAL -->
+
+    <div class="calendario-visual">
+
+    <h3>Calendário de Serviços</h3>
+
+    <div class="navegacao-calendario">
+
+        <button type="button" id="mes-anterior">‹</button>
+
+        <h3 id="mes-atual"></h3>
+
+        <button type="button" id="proximo-mes">›</button>
+
+    </div>
+
+    <div id="calendario-mensal"></div>
+    <div class="legenda-calendario">
+
+    <div class="item-legenda">
+        <span class="cor-legenda dia-atual"></span>
+        <span>Hoje</span>
+    </div>
+
+    <div class="item-legenda">
+        <span class="cor-legenda dia-agendado"></span>
+        <span>Dia com atendimento</span>
+    </div>
+
+    <div class="item-legenda">
+        <span class="cor-legenda dia-normal"></span>
+        <span>Dia sem atendimento</span>
+    </div>
+
+</div>
+    
+    <div id="atendimentos-calendario">
+    <p>Clique em um dia para visualizar os atendimentos.</p>
+</div>
+
+</div>
+
+    
+<form id="form-agendamento" class="formulario-agendamento">
+
+    <div class="campo-formulario">
+        <label for="cliente-agendamento">Cliente</label>
+        <select id="cliente-agendamento" required>
+            <option value="">Selecione um cliente</option>
+        </select>
+    </div>
+
+    <div class="campo-formulario">
+    <label for="servico-agendamento">Serviço</label>
+    <input
+        type="text"
+        id="servico-agendamento"
+        list="servicos-disponiveis"
+        placeholder="Escolha ou digite um serviço"
+        required
+    >
+
+    <datalist id="servicos-disponiveis">
+        <option value="Manutenção de jardins">
+        <option value="Poda de plantas">
+        <option value="Corte de grama">
+        <option value="Limpeza de terreno">
+        <option value="Outro serviço">
+    </datalist>
+</div>
+
+    <div class="campo-formulario">
+        <label for="data-agendamento">Data do atendimento</label>
+        <input type="date" id="data-agendamento" required>
+    </div>
+
+    
+<div class="campo-formulario">
+    <label for="horario-agendamento">Horário</label>
+    <input
+        type="time"
+        id="horario-agendamento"
+        list="horarios-disponiveis"
+        required
+    >
+
+    <datalist id="horarios-disponiveis">
+        <option value="08:00">
+        <option value="09:00">
+        <option value="10:00">
+        <option value="11:00">
+        <option value="13:00">
+        <option value="14:00">
+        <option value="15:00">
+        <option value="16:00">
+        <option value="17:00">
+    </datalist>
+</div>
+
+
+    <div class="campo-formulario">
+        <label for="valor-agendamento">Valor do serviço (R$)</label>
+        <input type="number" id="valor-agendamento" step="0.01" min="0" placeholder="0,00" required>
+    </div>
+
+    <div class="campo-formulario">
+        <label for="status-agendamento">Status do serviço</label>
+        <select id="status-agendamento" required>
+            <option value="Agendado">Agendado</option>
+            <option value="Confirmado">Confirmado</option>
+            <option value="Concluído">Concluído</option>
+            <option value="Cancelado">Cancelado</option>
+        </select>
+    </div>
+
+    <div class="campo-formulario">
+        <label for="pagamento-agendamento">Status do pagamento</label>
+        <select id="pagamento-agendamento" required>
+            <option value="Pendente">Pendente</option>
+            <option value="Recebido">Recebido</option>
+        </select>
+    </div>
+
+    
+<div class="campo-formulario">
+    <label for="forma-pagamento-agendamento">Forma de pagamento</label>
+    <select id="forma-pagamento-agendamento" required>
+        <option value="Pix">Pix</option>
+        <option value="Cartão de crédito">Cartão de crédito</option>
+    </select>
+</div>
+
+    <button type="submit" class="botao-salvar-agendamento">
+        Salvar agendamento
+    </button>
+
+</form>
+
+    <div id="lista-agendamentos">
+        <h3>Serviços agendados</h3>
+    </div>
+
+</section>
+
+
+<section class="painel tela-oculta" id="area-historico">
+
+    <h2>Histórico de Atendimentos</h2>
+    <p>Consulte os serviços realizados anteriormente.</p>
+
+    <div id="lista-historico">
+        <p>Carregando histórico...</p>
+    </div>
+
+</section>
+
+
+<!-- PAINEL FINANCEIRO -->
+
+<section class="painel tela-oculta" id="area-financeiro">
+
+    <h2>Financeiro</h2>
+
+    <p>Controle o faturamento e acompanhe os valores dos serviços.</p>
+    <div style="margin: 25px 0;">
+    <label for="mes-financeiro">Consultar mês:</label>
+
+    <input
+        type="month"
+        id="mes-financeiro"
+        style="padding: 12px; border-radius: 8px; border: 1px solid #ccc; margin-left: 10px;"
+    >
+</div>
+
+    <div class="financeiro-resumo">
+
+        <div class="card-financeiro">
+            <h3>Faturamento do Mês</h3>
+            <p id="faturamento-mensal">R$ 0,00</p>
+        </div>
+
+        <div class="card-financeiro">
+            <h3>Valores Recebidos</h3>
+            <p id="valores-recebidos">R$ 0,00</p>
+        </div>
+
+        <div class="card-financeiro">
+            <h3>Valores Pendentes</h3>
+            <p id="valores-pendentes">R$ 0,00</p>
+        </div>
+
+        <div class="card-financeiro">
+    <h3>Serviços no Mês</h3>
+    <p id="servicos-mensais">0</p>
+</div>
+
+    </div>
+
+<div class="grafico-financeiro">
+
+    <h3>Faturamento dos últimos 6 meses</h3>
+
+    <p>Veja a evolução mensal dos serviços realizados.</p>
+
+    <div id="grafico-ultimos-meses"></div>
+
+</div>
+
+<div style="margin-top: 30px;">
+    <button onclick="gerarRelatorioFinanceiro()"
+        style="background: #214b31; color: white; padding: 13px 22px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+        Imprimir relatório financeiro
+    </button>
+</div>
+
+
+<div class="painel-despesas">
+
+    <h3>Controle de Despesas</h3>
+    <p>Registre os custos da Matiazzi.</p>
+
+    <div class="despesas-resumo">
+        <div class="card-financeiro">
+            <h3>Total de Despesas do Mês</h3>
+            <p id="total-despesas">R$ 0,00</p>
+        </div>
+
+        <div class="card-financeiro">
+            <h3>Lucro Líquido do Mês</h3>
+            <p id="lucro-liquido">R$ 0,00</p>
+        </div>
+    </div>
+
+    <form id="form-despesa">
+
+
+        <label for="categoria-despesa">Categoria</label>
+        <select id="categoria-despesa" required>
+            <option value="">Selecione</option>
+            <option value="Combustível">Combustível</option>
+            <option value="Materiais">Materiais</option>
+            <option value="Equipamentos">Equipamentos</option>
+            <option value="Manutenção">Manutenção</option>
+            <option value="Outros">Outros</option>
+        </select>
+
+        <label for="valor-despesa">Valor (R$)</label>
+        <input
+            type="number"
+            id="valor-despesa"
+            min="0.01"
+            step="0.01"
+            placeholder="0,00"
+            required
+        >
+
+        <label for="data-despesa">Data da despesa</label>
+        <input
+            type="date"
+            id="data-despesa"
+            required
+        >
+
+        <button type="submit">Salvar despesa</button>
+
+    </form>
+
+    <h3>Despesas registradas</h3>
+    <div id="lista-despesas">
+        <p>Nenhuma despesa cadastrada.</p>
+    </div>
+
+</div>
+
+
+</section>
+
+<!-- PAINEL DE COBRANÇAS -->
+
+<section class="painel tela-oculta" id="area-cobrancas">
+
+    
+<h2>Cobranças</h2>
+
+<p>Acompanhe os serviços com pagamentos pendentes.</p>
+
+<div class="filtro-cobrancas">
+
+    <label for="filtro-status-cobranca">
+        Filtrar cobranças:
+    </label>
+
+    <select id="filtro-status-cobranca">
+        <option value="Todos">Todas as cobranças</option>
+        <option value="Pendente">Pendentes</option>
+        <option value="Recebido">Recebidas</option>
+    </select>
+
+</div>
+
+<div id="lista-cobrancas">
+    <p>Carregando cobranças...</p>
+</div>
+
+
+</section>
+
+<!-- PAINEL DE ORÇAMENTOS -->
+
+<section class="painel tela-oculta" id="area-orcamentos">
+
+    <h2>Orçamentos</h2>
+
+    <p>Cadastre e acompanhe os orçamentos dos clientes.</p>
+
+    <div class="formulario-orcamento">
+
+    <h3>Novo Orçamento</h3>
+
+    <form id="form-orcamento">
+
+        <label for="cliente-orcamento">Cliente:</label>
+        <select id="cliente-orcamento" required>
+            <option value="">Selecione um cliente</option>
+        </select>
+
+        <label for="servico-orcamento">Descrição do serviço:</label>
+
+<select id="servico-orcamento" required>
+    <option value="">Selecione o serviço</option>
+    <option value="Poda">Poda</option>
+    <option value="Corte de grama">Corte de grama</option>
+    <option value="Manutenção de jardins">Manutenção de jardins</option>
+    <option value="Paisagismo">Paisagismo</option>
+    <option value="Decoração visual">Decoração visual</option>
+    <option value="Outros serviços">Outros serviços</option>
+</select>
+
+        <label for="valor-orcamento">Valor do orçamento:</label>
+
+<div class="campo-valor">
+    <span>R$</span>
+    <input type="number" id="valor-orcamento" step="0.01" min="0" placeholder="0,00" required>
+</div>
+
+        <label for="status-orcamento">Situação:</label>
+        <select id="status-orcamento" required>
+            <option value="Pendente">Pendente</option>
+            <option value="Aprovado">Aprovado</option>
+            <option value="Recusado">Recusado</option>
+        </select>
+
+        <button type="submit">Salvar Orçamento</button>
+
+    </form>
+
+</div>
+
+<div class="lista-orcamentos">
+
+    <h3>Orçamentos Cadastrados</h3>
+
+    <div id="lista-orcamentos">
+        <p>Nenhum orçamento cadastrado.</p>
+    </div>
+
+</div>
+
+</section>
+
+</main>
+
+    </div>
+<script src="script.js"></script>
+
+
+</body>
+
+</html>
