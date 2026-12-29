@@ -3564,6 +3564,7 @@ async function carregarClientesSupabase() {
     localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
 
     mostrarClientes();
+    carregarClientesAgendamento();
 
     console.log("Clientes carregados do Supabase:", clientes.length);
 }
