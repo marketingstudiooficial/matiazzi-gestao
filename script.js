@@ -589,6 +589,8 @@ window.open(link, "_blank");
 
 const menuClientes = document.getElementById("menu-clientes");
 const menuVisaoGeral = document.getElementById("menu-visao-geral");
+const menuMinhaConta = document.getElementById("menu-minha-conta");
+const areaMinhaConta = document.getElementById("area-minha-conta");
 
 const areaVisaoGeral = document.getElementById("area-visao-geral");
 const areaClientes = document.getElementById("area-clientes");
@@ -637,6 +639,32 @@ menuVisaoGeral.addEventListener("click", function(event) {
     atualizarFinanceiro();
     mostrarManutencoesProximas();
 
+});
+
+// NAVEGAÇÃO MINHA CONTA
+
+menuMinhaConta.addEventListener("click", function(event) {
+    event.preventDefault();
+
+    areaVisaoGeral.classList.add("tela-oculta");
+    areaClientes.classList.add("tela-oculta");
+    areaHistorico.classList.add("tela-oculta");
+    areaAgendamentos.classList.add("tela-oculta");
+    areaFinanceiro.classList.add("tela-oculta");
+    areaOrcamentos.classList.add("tela-oculta");
+    areaCobrancas.classList.add("tela-oculta");
+
+    areaMinhaConta.classList.remove("tela-oculta");
+
+    menuVisaoGeral.classList.remove("ativo");
+    menuClientes.classList.remove("ativo");
+    menuAgendamentos.classList.remove("ativo");
+    menuHistorico.classList.remove("ativo");
+    menuOrcamentos.classList.remove("ativo");
+    menuFinanceiro.classList.remove("ativo");
+    menuCobrancas.classList.remove("ativo");
+
+    menuMinhaConta.classList.add("ativo");
 });
 
 
