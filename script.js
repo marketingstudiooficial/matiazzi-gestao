@@ -124,8 +124,17 @@ function mostrarClientes() {
     });
 }
 
-formCliente.addEventListener("submit", function(event) {
+
+formCliente.addEventListener("submit", async function(event) {
     event.preventDefault();
+
+    const { data: sessaoData, error: erroSessao } =
+        await window.supabaseClient.auth.getSession();
+
+    if (erroSessao || !sessaoData.session) {
+        alert("Sua sessão expirou. Faça login novamente.");
+        return;
+    }
 
     const cliente = {
         nome: document.getElementById("nome-cliente").value.trim(),
@@ -135,6 +144,27 @@ formCliente.addEventListener("submit", function(event) {
         valor: Number(document.getElementById("valor-cliente").value)
     };
 
+    const { data, error } = await window.supabaseClient
+        .from("clientes")
+        .insert({
+            usuario_id: sessaoData.session.user.id,
+            nome: cliente.nome,
+            telefone: cliente.telefone,
+            endereco: cliente.endereco,
+            tipo: cliente.tipo,
+            valor: cliente.valor
+        })
+        .select()
+        .single();
+
+    if (error) {
+        console.error("Erro ao salvar cliente na nuvem:", error);
+        alert("Não foi possível salvar o cliente na nuvem.");
+        return;
+    }
+
+    cliente.id_supabase = data.id;
+
     clientes.push(cliente);
 
     localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
@@ -142,14 +172,11 @@ formCliente.addEventListener("submit", function(event) {
     formCliente.reset();
 
     mostrarClientes();
-
     atualizarDesempenhoClientes();
-
     carregarClientesAgendamento();
 
-    alert("Cliente cadastrado com sucesso!");
+    alert("Cliente cadastrado e salvo na nuvem com sucesso!");
 });
-
 
 function editarCliente(indice) {
     const cliente = clientes[indice];
@@ -247,7 +274,7 @@ function editarCliente(indice) {
         });
 
     document.getElementById("form-editar-cliente")
-        .addEventListener("submit", function(event) {
+    .addEventListener("submit", async function(event) {
             event.preventDefault();
 
             const nome = document.getElementById("editar-nome").value.trim();
@@ -261,14 +288,9 @@ function editarCliente(indice) {
                 return;
             }
 
-            cliente.nome = nome;
-cliente.telefone = telefone;
-cliente.endereco = endereco;
-cliente.tipo = tipo;
-cliente.valor = valor;
-
+            
 if (cliente.id_supabase) {
-    window.supabaseClient
+    const { error } = await window.supabaseClient
         .from("clientes")
         .update({
             nome: nome,
@@ -277,24 +299,31 @@ if (cliente.id_supabase) {
             tipo: tipo,
             valor: valor
         })
-        .eq("id", cliente.id_supabase)
-        .then(({ error }) => {
-            if (error) {
-                console.error("Erro ao atualizar cliente no Supabase:", error);
-                alert("Cliente atualizado localmente, mas houve erro na nuvem.");
-            }
-        });
+        .eq("id", cliente.id_supabase);
+
+    if (error) {
+        console.error("Erro ao atualizar cliente no Supabase:", error);
+        alert("Não foi possível atualizar o cliente na nuvem.");
+        return;
+    }
 }
 
-            localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
+cliente.nome = nome;
+cliente.telefone = telefone;
+cliente.endereco = endereco;
+cliente.tipo = tipo;
+cliente.valor = valor;
 
-            fundo.remove();
+localStorage.setItem("matiazzi-clientes", JSON.stringify(clientes));
 
-            mostrarClientes();
-            atualizarDesempenhoClientes();
-            mostrarManutencoesProximas();
+fundo.remove();
 
-            alert("Cliente atualizado com sucesso!");
+mostrarClientes();
+atualizarDesempenhoClientes();
+mostrarManutencoesProximas();
+
+alert("Cliente atualizado e salvo na nuvem com sucesso!");
+
         });
 }
 
@@ -446,6 +475,9 @@ console.log("Agendamentos encontrados:", agendamentos.filter(a =>
                 <p class="${item.diferenca < 0 ? 'manutencao-atrasada' : 'manutencao-em-dia'}">
     <strong>${mensagem}</strong>
 </p>
+<button onclick='avisarManutencaoWhatsApp(${JSON.stringify(item.cliente)})'>
+    Avisar pelo WhatsApp
+</button>
                 ${!item.agendado ? `
                     <button onclick="agendarProximaManutencao('${item.cliente}')">
                         Agendar próxima manutenção
@@ -510,6 +542,48 @@ function agendarProximaManutencao(nomeCliente) {
 }
 
 mostrarClientes();
+
+// AVISAR CLIENTE PELO WHATSAPP
+
+function avisarManutencaoWhatsApp(nomeCliente) {
+
+    const cliente = clientes.find(c => c.nome === nomeCliente);
+
+    if (!cliente || !cliente.telefone) {
+        alert("Este cliente não possui telefone cadastrado.");
+        return;
+    }
+
+    let telefone = cliente.telefone.replace(/\D/g, "");
+
+    if (!telefone.startsWith("55")) {
+        telefone = "55" + telefone;
+    }
+
+    const emojiSorriso = String.fromCodePoint(0x1F60A);
+    alert(emojiSorriso);
+const emojiFolha = String.fromCodePoint(0x1F33F);
+console.log("Teste dos emojis:", emojiSorriso, emojiFolha);
+console.log("Teste da codificação:", encodeURIComponent(emojiSorriso));
+
+const mensagem = `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
+
+Passando para avisar que sua manutenção de jardinagem está próxima do vencimento.
+
+Gostaríamos de confirmar a próxima visita para manter seu jardim sempre bonito e bem cuidado. ${emojiFolha}
+
+Se precisar ajustar a data, é só nos avisar!
+
+Agradecemos pela preferência.
+Matiazzi Paisagismo e Jardinagem.`;
+
+    const link = `https://api.whatsapp.com/send?phone=${telefone}&text=${encodeURIComponent(mensagem)}`;
+
+console.log("Mensagem completa:", mensagem);
+console.log("Link gerado:", link);
+
+window.open(link, "_blank");
+}
 
 // NAVEGAÇÃO ENTRE TELAS
 
@@ -577,20 +651,21 @@ menuAgendamentos.addEventListener("click", function(event) {
     event.preventDefault();
 
     areaVisaoGeral.classList.add("tela-oculta");
-    areaClientes.classList.add("tela-oculta");
-    areaOrcamentos.classList.add("tela-oculta");
-    areaCobrancas.classList.add("tela-oculta");
-    areaAgendamentos.classList.remove("tela-oculta");
-    areaHistorico.classList.add("tela-oculta");
+areaClientes.classList.add("tela-oculta");
+areaFinanceiro.classList.add("tela-oculta");
+areaOrcamentos.classList.add("tela-oculta");
+areaCobrancas.classList.add("tela-oculta");
+areaAgendamentos.classList.remove("tela-oculta");
+areaHistorico.classList.add("tela-oculta");
 
-    menuVisaoGeral.classList.remove("ativo");
-    menuClientes.classList.remove("ativo");
-    menuFinanceiro.classList.remove("ativo");
-    menuCobrancas.classList.remove("ativo");
-    menuOrcamentos.classList.remove("ativo");
-    menuHistorico.classList.remove("ativo");
+menuVisaoGeral.classList.remove("ativo");
+menuClientes.classList.remove("ativo");
+menuFinanceiro.classList.remove("ativo");
+menuCobrancas.classList.remove("ativo");
+menuOrcamentos.classList.remove("ativo");
+menuHistorico.classList.remove("ativo");
 
-    menuAgendamentos.classList.add("ativo");
+menuAgendamentos.classList.add("ativo");
 
     mostrarAgendamentos();
 });
@@ -1228,17 +1303,33 @@ if (!servicosOpcoes.includes(agendamento.servico)) {
             agendamento.valor = novoValor;
             agendamento.status = formulario.elements.status.value;
             agendamento.pagamento = formulario.elements.pagamento.value;
+
+if (agendamento.pagamento === "Recebido") {
+
+    if (!agendamento.dataRecebimento) {
+        const hoje = new Date();
+
+        agendamento.dataRecebimento =
+            hoje.getFullYear() + "-" +
+            String(hoje.getMonth() + 1).padStart(2, "0") + "-" +
+            String(hoje.getDate()).padStart(2, "0");
+    }
+
+} else {
+    agendamento.dataRecebimento = null;
+}
             if (agendamento.id_supabase) {
     const { error } = await window.supabaseClient
         .from("agendamentos")
         .update({
-            servico: agendamento.servico,
-            data: agendamento.data,
-            horario: agendamento.horario,
-            valor: agendamento.valor,
-            status: agendamento.status,
-            pagamento: agendamento.pagamento
-        })
+    servico: agendamento.servico,
+    data: agendamento.data,
+    horario: agendamento.horario,
+    valor: agendamento.valor,
+    status: agendamento.status,
+    pagamento: agendamento.pagamento,
+    data_pagamento: agendamento.dataRecebimento
+})
         .eq("id", agendamento.id_supabase);
 
     if (error) {
@@ -1832,21 +1923,39 @@ function gerarRelatorioFinanceiro() {
         year: "numeric"
     });
 
-    const servicos = agendamentos.filter(a =>
-        a.data &&
-        a.data.startsWith(mesSelecionado) &&
-        a.status === "Concluído"
+    // SERVIÇOS CONCLUÍDOS NO MÊS
+const servicos = agendamentos.filter(a =>
+    a.data &&
+    a.data.startsWith(mesSelecionado) &&
+    a.status === "Concluído"
+);
+
+// FATURAMENTO DOS SERVIÇOS CONCLUÍDOS
+const faturamento = servicos.reduce(
+    (total, a) => total + Number(a.valor || 0),
+    0
+);
+
+// DINHEIRO RECEBIDO NO MÊS
+const recebidos = agendamentos
+    .filter(a =>
+        a.status !== "Cancelado" &&
+        a.pagamento === "Recebido" &&
+        a.dataRecebimento &&
+        a.dataRecebimento.startsWith(mesSelecionado)
+    )
+    .reduce(
+        (total, a) => total + Number(a.valor || 0),
+        0
     );
 
-    const faturamento = servicos.reduce(
-        (total, a) => total + Number(a.valor || 0), 0
+// SERVIÇOS CONCLUÍDOS QUE AINDA NÃO FORAM PAGOS
+const pendentes = servicos
+    .filter(a => a.pagamento !== "Recebido")
+    .reduce(
+        (total, a) => total + Number(a.valor || 0),
+        0
     );
-
-    const recebidos = servicos
-        .filter(a => a.pagamento === "Recebido")
-        .reduce((total, a) => total + Number(a.valor || 0), 0);
-
-    const pendentes = faturamento - recebidos;
 
     const moeda = valor => Number(valor).toLocaleString("pt-BR", {
         style: "currency",
@@ -2152,14 +2261,16 @@ function atualizarResumoDespesas() {
     );
 
     const faturamentoDoMes = agendamentos
-        .filter(agendamento =>
-            agendamento.status === "Concluído" &&
-            agendamento.data.startsWith(mesSelecionado)
-        )
-        .reduce(
-            (total, agendamento) => total + Number(agendamento.valor),
-            0
-        );
+    .filter(agendamento =>
+        agendamento.status !== "Cancelado" &&
+        agendamento.pagamento === "Recebido" &&
+        agendamento.dataRecebimento &&
+        agendamento.dataRecebimento.startsWith(mesSelecionado)
+    )
+    .reduce(
+        (total, agendamento) => total + Number(agendamento.valor || 0),
+        0
+    );
 
     const lucroLiquido = faturamentoDoMes - totalDespesas;
 
@@ -2196,7 +2307,11 @@ atualizarAtividadesDia();
 
 // MARCAR PAGAMENTO COMO RECEBIDO
 
-function marcarPagamentoRecebido(indice) {
+async function marcarPagamentoRecebido(indice) {
+
+    const agendamento = agendamentos[indice];
+
+    if (!agendamento) return;
 
     if (confirm("Confirmar que este pagamento foi recebido?")) {
 
@@ -2207,8 +2322,25 @@ function marcarPagamentoRecebido(indice) {
             String(hoje.getMonth() + 1).padStart(2, "0") + "-" +
             String(hoje.getDate()).padStart(2, "0");
 
-        agendamentos[indice].pagamento = "Recebido";
-        agendamentos[indice].dataRecebimento = dataRecebimento;
+        if (agendamento.id_supabase) {
+
+            const { error } = await window.supabaseClient
+                .from("agendamentos")
+                .update({
+                    pagamento: "Recebido",
+                    data_pagamento: dataRecebimento
+                })
+                .eq("id", agendamento.id_supabase);
+
+            if (error) {
+                console.error("Erro ao atualizar pagamento:", error);
+                alert("Erro ao salvar o pagamento na nuvem.");
+                return;
+            }
+        }
+
+        agendamento.pagamento = "Recebido";
+        agendamento.dataRecebimento = dataRecebimento;
 
         localStorage.setItem(
             "matiazzi-agendamentos",
@@ -3299,10 +3431,13 @@ async function verificarSessao() {
 
     telaLogin.style.display = "none";
 
-    await carregarClientesSupabase();
-    await carregarOrcamentosSupabase();
-    await carregarAgendamentosSupabase();
-    await carregarDespesasSupabase();
+    await sincronizarClientesSupabase();
+
+await carregarClientesSupabase();
+
+await carregarOrcamentosSupabase();
+await carregarAgendamentosSupabase();
+await carregarDespesasSupabase();
 }
 
 verificarSessao();
@@ -3330,10 +3465,13 @@ formLogin.addEventListener("submit", async function(event) {
 
     telaLogin.style.display = "none";
 
-    await carregarClientesSupabase();
-    await carregarOrcamentosSupabase();
-    await carregarAgendamentosSupabase();
-    await carregarDespesasSupabase();
+    await sincronizarClientesSupabase();
+
+await carregarClientesSupabase();
+
+await carregarOrcamentosSupabase();
+await carregarAgendamentosSupabase();
+await carregarDespesasSupabase();
 
 console.log("Iniciando carregamento das despesas após login...");
 console.log("Login realizado com sucesso:", data.user.email);
