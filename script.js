@@ -721,13 +721,9 @@ menuHistorico.addEventListener("click", function(event) {
     areaClientes.classList.add("tela-oculta");
     areaAgendamentos.classList.add("tela-oculta");
     areaFinanceiro.classList.add("tela-oculta");
-areaOrcamentos.classList.add("tela-oculta");
-document.getElementById("area-cobrancas").classList.add("tela-oculta");
-menuHistorico.addEventListener("click", function(event) {    
-areaFinanceiro.classList.add("tela-oculta");
     areaOrcamentos.classList.add("tela-oculta");
-    document.getElementById("area-cobrancas").classList.add("tela-oculta");
-
+    areaCobrancas.classList.add("tela-oculta");
+    areaMinhaConta.classList.add("tela-oculta");
     areaHistorico.classList.remove("tela-oculta");
 
     menuVisaoGeral.classList.remove("ativo");
