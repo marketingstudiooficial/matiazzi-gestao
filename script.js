@@ -614,7 +614,11 @@ menuClientes.addEventListener("click", function(event) {
     menuHistorico.classList.remove("ativo");
     menuOrcamentos.classList.remove("ativo");
 
-    menuClientes.classList.add("ativo");
+    document.querySelectorAll(".sidebar nav a").forEach(item => {
+    item.classList.remove("ativo");
+});
+
+menuClientes.classList.add("ativo");
 });
 
 menuVisaoGeral.addEventListener("click", function(event) {
@@ -635,7 +639,11 @@ menuVisaoGeral.addEventListener("click", function(event) {
     menuCobrancas.classList.remove("ativo");
     menuHistorico.classList.remove("ativo");
     menuOrcamentos.classList.remove("ativo");
-    menuVisaoGeral.classList.add("ativo");
+    document.querySelectorAll(".sidebar nav a").forEach(item => {
+    item.classList.remove("ativo");
+});
+
+menuVisaoGeral.classList.add("ativo");
     menuMinhaConta.classList.remove("ativo");
 
     atualizarFinanceiro();
@@ -695,6 +703,10 @@ menuCobrancas.classList.remove("ativo");
 menuOrcamentos.classList.remove("ativo");
 menuHistorico.classList.remove("ativo");
 
+document.querySelectorAll(".sidebar nav a").forEach(item => {
+    item.classList.remove("ativo");
+});
+
 menuAgendamentos.classList.add("ativo");
 
     mostrarAgendamentos();
@@ -722,7 +734,11 @@ document.getElementById("area-cobrancas").classList.add("tela-oculta");
     menuOrcamentos.classList.remove("ativo");
     menuCobrancas.classList.remove("ativo");
 
-    menuHistorico.classList.add("ativo");
+    document.querySelectorAll(".sidebar nav a").forEach(item => {
+    item.classList.remove("ativo");
+});
+
+menuHistorico.classList.add("ativo");
 
     mostrarHistorico();
 });
@@ -746,14 +762,11 @@ menuFinanceiro.addEventListener("click", function(event) {
     areaFinanceiro.classList.remove("tela-oculta");
     document.getElementById("area-cobrancas").classList.add("tela-oculta");
 
-    menuVisaoGeral.classList.remove("ativo");
-    menuClientes.classList.remove("ativo");
-    menuAgendamentos.classList.remove("ativo");
-    menuHistorico.classList.remove("ativo");
-    menuCobrancas.classList.remove("ativo");
-    menuOrcamentos.classList.remove("ativo");
+    document.querySelectorAll(".sidebar nav a").forEach(item => {
+    item.classList.remove("ativo");
+});
 
-    menuFinanceiro.classList.add("ativo");
+menuFinanceiro.classList.add("ativo");
 
     atualizarFinanceiro();
 });
@@ -779,7 +792,11 @@ menuCobrancas.addEventListener("click", function(event) {
     menuOrcamentos.classList.remove("ativo");
     menuHistorico.classList.remove("ativo");
 
-    menuCobrancas.classList.add("ativo");
+    document.querySelectorAll(".sidebar nav a").forEach(item => {
+    item.classList.remove("ativo");
+});
+
+menuCobrancas.classList.add("ativo");
 });
 
 menuOrcamentos.addEventListener("click", function(event) {
@@ -796,13 +813,14 @@ menuOrcamentos.addEventListener("click", function(event) {
 
     carregarClientesOrcamento();
 
-    mostrarOrcamentos();
+   mostrarOrcamentos();
 
-   document.querySelectorAll(".sidebar nav a").forEach(item => {
+document.querySelectorAll(".sidebar nav a").forEach(item => {
     item.classList.remove("ativo");
 });
 
-    menuOrcamentos.classList.add("ativo");
+menuOrcamentos.classList.add("ativo");
+
 });
 
 menuFinanceiro.addEventListener("click", function(event) {
