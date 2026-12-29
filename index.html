@@ -109,41 +109,102 @@
 
         <main class="conteudo">
 
-            <!-- MINHA CONTA -->
+            
+<!-- MINHA CONTA -->
 
 <section class="painel tela-oculta" id="area-minha-conta">
 
     <header class="topo">
         <div>
             <h1>Minha Conta</h1>
-            <p>Gerencie suas informações de acesso.</p>
+            <p>Gerencie seu perfil e suas informações de acesso.</p>
         </div>
     </header>
 
-    <div class="painel">
-        <h2>Dados do Usuário</h2>
+    <div class="conta-layout">
 
-        <p>
-    <strong>Nome:</strong>
-    <span id="nome-usuario-conta">Carregando...</span>
-</p>
+        <!-- CARTÃO DE PERFIL -->
 
-<label for="novo-nome-conta">Alterar nome</label>
+        <div class="conta-perfil-card">
 
-<input type="text" id="novo-nome-conta" placeholder="Digite seu nome" style="background: white; color: #222; border: 1px solid #999;">
+            <div class="conta-avatar">
+                <span>👤</span>
+            </div>
 
-<button type="button" id="botao-salvar-nome" style="background: #2e7d32; color: white; cursor: pointer;">
-    Salvar nome
-</button>
+            <h2 id="nome-usuario-conta">Carregando...</h2>
 
-<p id="mensagem-nome-conta"></p>
+            <p id="email-usuario-conta">Carregando...</p>
 
-        <p><strong>E-mail:</strong>
-            <span id="email-usuario-conta">Carregando...</span>
-        </p>
+            <div class="conta-status">
+                <span class="conta-status-ponto"></span>
+                Conta ativa
+            </div>
+
+        </div>
+
+        <!-- INFORMAÇÕES DA CONTA -->
+
+        <div class="conta-form-card">
+
+            <div class="conta-form-cabecalho">
+                <div class="conta-icone">
+                    <span>⚙️</span>
+                </div>
+
+                <div>
+                    <h2>Dados do Usuário</h2>
+                    <p>Atualize suas informações pessoais.</p>
+                </div>
+            </div>
+
+            <div class="conta-campo">
+
+                <label for="novo-nome-conta">
+                    Nome de exibição
+                </label>
+
+                <input
+                    type="text"
+                    id="novo-nome-conta"
+                    placeholder="Digite seu nome"
+                >
+
+            </div>
+
+            <button
+                type="button"
+                id="botao-salvar-nome"
+                class="botao-salvar-conta"
+            >
+                <span>Salvar alterações</span>
+            </button>
+
+            <p id="mensagem-nome-conta"></p>
+
+            <div class="conta-divisor"></div>
+
+            <div class="conta-email-info">
+
+                <span class="conta-email-icone">✉️</span>
+
+                <div>
+                    <span class="conta-email-titulo">
+                        E-mail da conta
+                    </span>
+
+                    <p id="email-conta-secundario">
+                        Seu e-mail de acesso
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
 </section>
+
             
 <div id="area-visao-geral">
 

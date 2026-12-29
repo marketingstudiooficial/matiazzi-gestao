@@ -2642,3 +2642,229 @@ body {
         font-size: 11px;
     }
 }
+
+
+/* =================================
+   MINHA CONTA - DESIGN PREMIUM
+================================= */
+
+.conta-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 25px;
+    margin-top: 25px;
+    align-items: stretch;
+}
+
+/* CARTÃO DE PERFIL */
+
+.conta-perfil-card {
+    background: linear-gradient(145deg, #173b2a, #0d2419);
+    border-radius: 20px;
+    padding: 35px 25px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.conta-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.conta-avatar span {
+    font-size: 45px;
+}
+
+.conta-perfil-card h2 {
+    font-size: 25px;
+    margin: 0 0 10px;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.conta-perfil-card p {
+    font-size: 14px;
+    color: #cbd8cf;
+    overflow-wrap: anywhere;
+}
+
+.conta-status {
+    margin-top: 20px;
+    padding: 9px 18px;
+    border-radius: 30px;
+    background: rgba(76, 175, 80, 0.15);
+    color: #a5e6ad;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.conta-status-ponto {
+    width: 8px;
+    height: 8px;
+    background: #4caf50;
+    border-radius: 50%;
+}
+
+/* CARTÃO DE INFORMAÇÕES */
+
+.conta-form-card {
+    background: #ffffff;
+    border: 1px solid #e8ece9;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+.conta-form-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.conta-icone {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: #eaf4ec;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.conta-form-cabecalho h2 {
+    margin: 0 0 6px;
+    color: #1b3325;
+    font-size: 22px;
+}
+
+.conta-form-cabecalho p {
+    margin: 0;
+    color: #7b867e;
+    font-size: 14px;
+}
+
+/* CAMPO DE NOME */
+
+.conta-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.conta-campo label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #34483a;
+}
+
+.conta-campo input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px 16px;
+    border: 1px solid #dce4de;
+    border-radius: 12px;
+    background: #f9fbf9;
+    color: #243529;
+    font-size: 15px;
+    outline: none;
+    transition: 0.25s;
+}
+
+.conta-campo input:focus {
+    border-color: #2e7d32;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.10);
+}
+
+/* BOTÃO SALVAR */
+
+.botao-salvar-conta {
+    padding: 14px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2e7d32, #1b5e20);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.botao-salvar-conta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(46, 125, 50, 0.25);
+}
+
+#mensagem-nome-conta {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #2e7d32;
+}
+
+/* DIVISOR */
+
+.conta-divisor {
+    height: 1px;
+    background: #e8ece9;
+    margin: 28px 0;
+}
+
+/* INFORMAÇÃO DO E-MAIL */
+
+.conta-email-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: #f7f9f7;
+    border-radius: 14px;
+}
+
+.conta-email-icone {
+    font-size: 24px;
+}
+
+.conta-email-titulo {
+    font-size: 13px;
+    color: #7b867e;
+}
+
+.conta-email-info p {
+    margin: 5px 0 0;
+    font-size: 15px;
+    color: #26382b;
+    overflow-wrap: anywhere;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+    .conta-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .conta-perfil-card {
+        padding: 30px 20px;
+    }
+
+    .conta-form-card {
+        padding: 25px 20px;
+    }
+}

@@ -627,6 +627,7 @@ menuVisaoGeral.addEventListener("click", function(event) {
     areaHistorico.classList.add("tela-oculta");
     areaClientes.classList.add("tela-oculta");
     areaAgendamentos.classList.add("tela-oculta");
+    areaMinhaConta.classList.add("tela-oculta");
 
     menuClientes.classList.remove("ativo");
     menuAgendamentos.classList.remove("ativo");
@@ -635,6 +636,7 @@ menuVisaoGeral.addEventListener("click", function(event) {
     menuHistorico.classList.remove("ativo");
     menuOrcamentos.classList.remove("ativo");
     menuVisaoGeral.classList.add("ativo");
+    menuMinhaConta.classList.remove("ativo");
 
     atualizarFinanceiro();
     mostrarManutencoesProximas();
@@ -3543,7 +3545,10 @@ async function mostrarDadosMinhaConta() {
     const email = data.user.email || "E-mail não informado";
 
     document.getElementById("nome-usuario-conta").textContent = nome;
+    document.getElementById("novo-nome-conta").value = nome === "Nome não informado" ? "" : nome;
     document.getElementById("email-usuario-conta").textContent = email;
+
+    document.getElementById("email-conta-secundario").textContent = email;
 }
 
 // ALTERAR NOME DA CONTA
