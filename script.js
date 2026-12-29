@@ -3529,6 +3529,23 @@ botaoVoltarLogin.addEventListener("click", function() {
 
 // VERIFICAR SESSÃO AO ABRIR O APLICATIVO
 
+// MOSTRAR DADOS DA MINHA CONTA
+
+async function mostrarDadosMinhaConta() {
+    const { data, error } = await window.supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+        console.error("Erro ao buscar dados do usuário:", error);
+        return;
+    }
+
+    const nome = data.user.user_metadata?.full_name || "Nome não informado";
+    const email = data.user.email || "E-mail não informado";
+
+    document.getElementById("nome-usuario-conta").textContent = nome;
+    document.getElementById("email-usuario-conta").textContent = email;
+}
+
 async function verificarSessao() {
     console.log("VERIFICANDO SESSÃO...");
     const { data, error } = await window.supabaseClient.auth.getSession();
@@ -3574,6 +3591,8 @@ formLogin.addEventListener("submit", async function(event) {
     }
 
     telaLogin.style.display = "none";
+    
+    await mostrarDadosMinhaConta();
 
     await sincronizarClientesSupabase();
 
