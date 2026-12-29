@@ -3546,6 +3546,34 @@ async function mostrarDadosMinhaConta() {
     document.getElementById("email-usuario-conta").textContent = email;
 }
 
+// ALTERAR NOME DA CONTA
+
+document.getElementById("botao-salvar-nome").addEventListener("click", async function() {
+
+    const novoNome = document.getElementById("novo-nome-conta").value.trim();
+    const mensagem = document.getElementById("mensagem-nome-conta");
+
+    if (novoNome === "") {
+        mensagem.textContent = "Digite seu nome.";
+        return;
+    }
+
+    const { data, error } = await window.supabaseClient.auth.updateUser({
+        data: {
+            full_name: novoNome
+        }
+    });
+
+    if (error) {
+        mensagem.textContent = "Erro ao atualizar nome.";
+        console.error(error);
+        return;
+    }
+
+    document.getElementById("nome-usuario-conta").textContent = novoNome;
+    mensagem.textContent = "Nome atualizado com sucesso!";
+});
+
 async function verificarSessao() {
     console.log("VERIFICANDO SESSÃO...");
     const { data, error } = await window.supabaseClient.auth.getSession();
@@ -3558,6 +3586,8 @@ async function verificarSessao() {
 
     telaLogin.style.display = "none";
 
+    await mostrarDadosMinhaConta();
+    
     await sincronizarClientesSupabase();
 
 await carregarClientesSupabase();
