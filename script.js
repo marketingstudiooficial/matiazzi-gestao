@@ -1001,12 +1001,29 @@ function mostrarHistorico() {
 }
 
 
-function excluirDoHistorico(indice) {
+async function excluirDoHistorico(indice) {
     const confirmar = confirm(
         "Deseja realmente excluir este atendimento? Essa ação não poderá ser desfeita."
     );
 
     if (!confirmar) return;
+
+    const agendamento = agendamentos[indice];
+
+    if (!agendamento) return;
+
+    if (agendamento.id_supabase) {
+        const { error } = await window.supabaseClient
+            .from("agendamentos")
+            .delete()
+            .eq("id", agendamento.id_supabase);
+
+        if (error) {
+            console.error("Erro ao excluir atendimento na nuvem:", error);
+            alert("Não foi possível excluir o atendimento na nuvem.");
+            return;
+        }
+    }
 
     agendamentos.splice(indice, 1);
 
@@ -1016,13 +1033,16 @@ function excluirDoHistorico(indice) {
     );
 
     mostrarHistorico();
-mostrarAgendamentos();
-mostrarProximosAgendamentos();
-atualizarAtividadesDia();
-mostrarManutencoesProximas();
-atualizarFinanceiro();
-atualizarRankingClientes();
+    mostrarAgendamentos();
+    mostrarProximosAgendamentos();
+    atualizarAtividadesDia();
+    mostrarManutencoesProximas();
+    atualizarFinanceiro();
+    atualizarRankingClientes();
+
+    alert("Atendimento excluído com sucesso!");
 }
+
 
 
 // SALVAR AGENDAMENTO
