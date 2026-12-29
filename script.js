@@ -3437,6 +3437,68 @@ if ("serviceWorker" in navigator) {
 const formLogin = document.getElementById("form-login");
 const telaLogin = document.getElementById("tela-login");
 const mensagemLogin = document.getElementById("mensagem-login");
+
+const formCadastro = document.getElementById("form-cadastro");
+const botaoMostrarCadastro = document.getElementById("mostrar-cadastro");
+const botaoVoltarLogin = document.getElementById("voltar-login");
+// CADASTRO DE NOVA CONTA
+
+const mensagemCadastro = document.getElementById("mensagem-cadastro");
+
+formCadastro.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const nome = document.getElementById("nome-cadastro").value;
+    const email = document.getElementById("email-cadastro").value;
+    const senha = document.getElementById("senha-cadastro").value;
+
+    mensagemCadastro.textContent = "Criando sua conta...";
+
+    const { data, error } = await window.supabaseClient.auth.signUp({
+        email: email,
+        password: senha,
+        options: {
+            data: {
+                full_name: nome
+            }
+        }
+    });
+
+    if (error) {
+        mensagemCadastro.textContent = "Erro ao criar conta: " + error.message;
+        console.error("Erro no cadastro:", error);
+        return;
+    }
+
+    if (data.session) {
+        mensagemCadastro.textContent = "Conta criada com sucesso!";
+
+        telaLogin.style.display = "none";
+
+        await carregarClientesSupabase();
+        await carregarOrcamentosSupabase();
+        await carregarAgendamentosSupabase();
+        await carregarDespesasSupabase();
+
+    } else {
+        mensagemCadastro.textContent =
+            "Cadastro realizado! Verifique seu e-mail para confirmar a conta e depois faça login.";
+    }
+});
+
+botaoMostrarCadastro.addEventListener("click", function() {
+    formLogin.style.display = "none";
+    mensagemLogin.textContent = "";
+    botaoMostrarCadastro.style.display = "none";
+    formCadastro.style.display = "block";
+});
+
+botaoVoltarLogin.addEventListener("click", function() {
+    formCadastro.style.display = "none";
+    formLogin.style.display = "block";
+    botaoMostrarCadastro.style.display = "block";
+});
+
 // VERIFICAR SESSÃO AO ABRIR O APLICATIVO
 
 async function verificarSessao() {
