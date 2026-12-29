@@ -743,7 +743,6 @@ menuHistorico.classList.add("ativo");
 });
 
 
-
 menuFinanceiro.addEventListener("click", function(event) {
     event.preventDefault();
 
@@ -751,25 +750,21 @@ menuFinanceiro.addEventListener("click", function(event) {
     areaClientes.classList.add("tela-oculta");
     areaOrcamentos.classList.add("tela-oculta");
     areaAgendamentos.classList.add("tela-oculta");
-    areaFinanceiro.classList.add("tela-oculta");
-    areaOrcamentos.classList.add("tela-oculta");
     areaCobrancas.classList.add("tela-oculta");
     areaHistorico.classList.add("tela-oculta");
-    areaFinanceiro.classList.add("tela-oculta");
-    areaOrcamentos.classList.add("tela-oculta");
     areaMinhaConta.classList.add("tela-oculta");
-    areaOrcamentos.classList.add("tela-oculta");
+
     areaFinanceiro.classList.remove("tela-oculta");
-    document.getElementById("area-cobrancas").classList.add("tela-oculta");
 
     document.querySelectorAll(".sidebar nav a").forEach(item => {
-    item.classList.remove("ativo");
-});
+        item.classList.remove("ativo");
+    });
 
-menuFinanceiro.classList.add("ativo");
+    menuFinanceiro.classList.add("ativo");
 
     atualizarFinanceiro();
 });
+
 
 
 menuCobrancas.addEventListener("click", function(event) {
@@ -825,23 +820,6 @@ menuOrcamentos.classList.add("ativo");
 
 });
 
-menuFinanceiro.addEventListener("click", function(event) {
-    event.preventDefault();
-
-    areaVisaoGeral.classList.add("tela-oculta");
-    areaClientes.classList.add("tela-oculta");
-    areaAgendamentos.classList.add("tela-oculta");
-    areaFinanceiro.classList.remove("tela-oculta");
-    areaHistorico.classList.add("tela-oculta");
-
-    menuVisaoGeral.classList.remove("ativo");
-    menuClientes.classList.remove("ativo");
-    menuAgendamentos.classList.remove("ativo");
-    menuOrcamentos.classList.remove("ativo");
-    menuHistorico.classList.remove("ativo");
-
-    menuFinanceiro.classList.add("ativo");
-});
 
 // CARREGAR CLIENTES NO FORMULÁRIO DE AGENDAMENTO
 
