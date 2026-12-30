@@ -3971,6 +3971,7 @@ inputFotoPerfil.addEventListener("change", async function () {
 });
 
 
+
 // EXCLUIR CONTA PERMANENTEMENTE
 
 const botaoExcluirConta = document.getElementById("botao-excluir-conta");
@@ -3980,74 +3981,29 @@ if (botaoExcluirConta) {
     botaoExcluirConta.addEventListener("click", async () => {
 
         const confirmacao = prompt(
-            'Esta ação é permanente. Para confirmar, digite EXCLUIR:'
+            'Para iniciar, digite EXCLUIR:'
         );
 
         if (confirmacao !== "EXCLUIR") {
-            alert("Exclusão cancelada.");
+            alert("Operação cancelada.");
             return;
         }
 
-        botaoExcluirConta.disabled = true;
-        botaoExcluirConta.textContent = "Excluindo conta...";
+        const confirmacaoFinal = prompt(
+            'ATENÇÃO: esta ação é permanente.\n\n' +
+            'Digite EXCLUIR DEFINITIVAMENTE para confirmar:'
+        );
 
-        try {
-
-            const { data, error } =
-    await window.supabaseClient.functions.invoke(
-        "excluir-conta",
-        {
-            body: {
-                diagnostic: true
-            }
+        if (confirmacaoFinal !== "EXCLUIR DEFINITIVAMENTE") {
+            alert("Operação cancelada.");
+            return;
         }
-    );
 
-            if (error) {
-    console.error("Detalhes da Edge Function:", await error.context?.json());
-    throw error;
-}
-
-            if (!data || !data.success) {
-    throw new Error(data?.error || "Não foi possível realizar o diagnóstico.");
-}
-
-if (data.message?.includes("Diagnóstico concluído")) {
-    console.log("RESULTADO DO DIAGNÓSTICO:", data);
-
-    botaoExcluirConta.disabled = false;
-
-    botaoExcluirConta.textContent =
-        "Excluir minha conta permanentemente";
-
-    alert("Diagnóstico concluído. Nenhum dado foi excluído.");
-
-    return;
-}
-
-            await window.supabaseClient.auth.signOut();
-            
-            // Limpar dados locais do aplicativo
-            localStorage.removeItem("matiazzi-clientes");
-            localStorage.removeItem("matiazzi-agendamentos");
-            localStorage.removeItem("matiazzi-orcamentos");
-            localStorage.removeItem("matiazzi-despesas");
-
-            alert("Sua conta foi excluída permanentemente.");
-
-            window.location.reload();
-
-        } catch (error) {
-
-            console.error("Erro ao excluir conta:", error);
-
-            alert("Não foi possível excluir sua conta: " + error.message);
-
-            botaoExcluirConta.disabled = false;
-            botaoExcluirConta.textContent =
-                "Excluir minha conta permanentemente";
-
-        }
+        // BLOQUEIO DE SEGURANÇA:
+        // A exclusão real ainda não está autorizada.
+        alert(
+            "As confirmações foram recebidas, mas a exclusão real continua bloqueada por segurança."
+        );
 
     });
 
