@@ -4002,6 +4002,8 @@ if (botaoExcluirConta) {
                 throw new Error(data?.error || "Não foi possível excluir a conta.");
             }
 
+            await window.supabaseClient.auth.signOut();
+            
             // Limpar dados locais do aplicativo
             localStorage.removeItem("matiazzi-clientes");
             localStorage.removeItem("matiazzi-agendamentos");
