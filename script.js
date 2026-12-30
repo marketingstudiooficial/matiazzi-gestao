@@ -969,8 +969,6 @@ function atualizarAtividadesDia() {
 }
 
 
-
-
 function mostrarHistorico() {
     const lista = document.getElementById("lista-historico");
 
