@@ -4013,6 +4013,7 @@ if (botaoExcluirConta) {
 }
 
 if (data.message?.includes("Diagnóstico concluído")) {
+    console.log("RESULTADO DO DIAGNÓSTICO:", data);
 
     botaoExcluirConta.disabled = false;
 
