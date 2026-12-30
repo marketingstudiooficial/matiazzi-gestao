@@ -3972,6 +3972,7 @@ inputFotoPerfil.addEventListener("change", async function () {
 
 
 
+
 // EXCLUIR CONTA PERMANENTEMENTE
 
 const botaoExcluirConta = document.getElementById("botao-excluir-conta");
@@ -3981,7 +3982,7 @@ if (botaoExcluirConta) {
     botaoExcluirConta.addEventListener("click", async () => {
 
         const confirmacao = prompt(
-            'Para iniciar, digite EXCLUIR:'
+            "Para iniciar, digite EXCLUIR:"
         );
 
         if (confirmacao !== "EXCLUIR") {
@@ -3990,8 +3991,8 @@ if (botaoExcluirConta) {
         }
 
         const confirmacaoFinal = prompt(
-            'ATENÇÃO: esta ação é permanente.\n\n' +
-            'Digite EXCLUIR DEFINITIVAMENTE para confirmar:'
+            "Esta ação é permanente.\n\n" +
+            "Digite EXCLUIR DEFINITIVAMENTE para confirmar:"
         );
 
         if (confirmacaoFinal !== "EXCLUIR DEFINITIVAMENTE") {
@@ -3999,11 +4000,60 @@ if (botaoExcluirConta) {
             return;
         }
 
-        // BLOQUEIO DE SEGURANÇA:
-        // A exclusão real ainda não está autorizada.
-        alert(
-            "As confirmações foram recebidas, mas a exclusão real continua bloqueada por segurança."
-        );
+        botaoExcluirConta.disabled = true;
+        botaoExcluirConta.textContent = "Processando...";
+
+        try {
+
+            const { data, error } =
+                await window.supabaseClient.functions.invoke(
+                    "excluir-conta",
+                    {
+                        body: {
+                            confirmation: "EXCLUIR"
+                        }
+                    }
+                );
+
+            if (error) {
+                let mensagem = error.message;
+
+                try {
+                    const detalhe = await error.context?.json();
+                    mensagem = detalhe?.error || mensagem;
+                } catch (_) {}
+
+                throw new Error(mensagem);
+            }
+
+            if (!data || !data.success) {
+                throw new Error(
+                    data?.error || "Não foi possível excluir a conta."
+                );
+            }
+
+            await window.supabaseClient.auth.signOut();
+
+            localStorage.removeItem("matiazzi-clientes");
+            localStorage.removeItem("matiazzi-agendamentos");
+            localStorage.removeItem("matiazzi-orcamentos");
+            localStorage.removeItem("matiazzi-despesas");
+
+            alert("Sua conta foi excluída permanentemente.");
+
+            window.location.reload();
+
+        } catch (error) {
+
+            console.error("Erro ao excluir conta:", error);
+
+            alert("Exclusão não concluída: " + error.message);
+
+            botaoExcluirConta.disabled = false;
+            botaoExcluirConta.textContent =
+                "Excluir minha conta permanentemente";
+
+        }
 
     });
 
