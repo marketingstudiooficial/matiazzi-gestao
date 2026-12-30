@@ -810,6 +810,7 @@ menuOrcamentos.addEventListener("click", function(event) {
     areaOrcamentos.classList.remove("tela-oculta");
     menuOrcamentos.classList.add("ativo");
 
+    carregarClientesOrcamento();
     mostrarOrcamentos();
 });
 
