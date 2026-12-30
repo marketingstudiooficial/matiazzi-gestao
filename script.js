@@ -457,8 +457,8 @@ function mostrarManutencoesProximas() {
         const agendado = item.tipoAviso === "agendado";
 
         const mensagem = agendado
-            ? "Atendimento agendado para daqui a 5 dias"
-            : "Manutenção periódica vence daqui a 5 dias";
+    ? `Atendimento agendado. Falta(m) ${item.diferenca} dia(s).`
+    : `Manutenção periódica vence em ${item.diferenca} dia(s).`;
 
         lista.innerHTML += `
             <div class="card" style="margin-top: 15px;">
