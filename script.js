@@ -3996,7 +3996,10 @@ if (botaoExcluirConta) {
             const { data, error } =
                 await window.supabaseClient.functions.invoke("excluir-conta");
 
-            if (error) throw error;
+            if (error) {
+    console.error("Detalhes da Edge Function:", await error.context?.json());
+    throw error;
+}
 
             if (!data || !data.success) {
                 throw new Error(data?.error || "Não foi possível excluir a conta.");
