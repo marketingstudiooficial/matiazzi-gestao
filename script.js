@@ -3994,7 +3994,14 @@ if (botaoExcluirConta) {
         try {
 
             const { data, error } =
-                await window.supabaseClient.functions.invoke("excluir-conta");
+    await window.supabaseClient.functions.invoke(
+        "excluir-conta",
+        {
+            body: {
+                diagnostic: true
+            }
+        }
+    );
 
             if (error) {
     console.error("Detalhes da Edge Function:", await error.context?.json());
@@ -4002,8 +4009,20 @@ if (botaoExcluirConta) {
 }
 
             if (!data || !data.success) {
-                throw new Error(data?.error || "Não foi possível excluir a conta.");
-            }
+    throw new Error(data?.error || "Não foi possível realizar o diagnóstico.");
+}
+
+if (data.message?.includes("Diagnóstico concluído")) {
+
+    botaoExcluirConta.disabled = false;
+
+    botaoExcluirConta.textContent =
+        "Excluir minha conta permanentemente";
+
+    alert("Diagnóstico concluído. Nenhum dado foi excluído.");
+
+    return;
+}
 
             await window.supabaseClient.auth.signOut();
             
