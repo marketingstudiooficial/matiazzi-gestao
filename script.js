@@ -475,7 +475,7 @@ console.log("Agendamentos encontrados:", agendamentos.filter(a =>
                 <p class="${item.diferenca < 0 ? 'manutencao-atrasada' : 'manutencao-em-dia'}">
     <strong>${mensagem}</strong>
 </p>
-<button onclick='avisarManutencaoWhatsApp(${JSON.stringify(item.cliente)})'>
+<button onclick='avisarManutencaoWhatsApp(${JSON.stringify(item.cliente)}, ${item.diferenca})'>
     Avisar pelo WhatsApp
 </button>
                 ${!item.agendado ? `
@@ -545,7 +545,7 @@ mostrarClientes();
 
 // AVISAR CLIENTE PELO WHATSAPP
 
-function avisarManutencaoWhatsApp(nomeCliente) {
+function avisarManutencaoWhatsApp(nomeCliente, diferenca) {
 
     const cliente = clientes.find(c => c.nome === nomeCliente);
 
@@ -561,12 +561,22 @@ function avisarManutencaoWhatsApp(nomeCliente) {
     }
 
     const emojiSorriso = String.fromCodePoint(0x1F60A);
-    alert(emojiSorriso);
 const emojiFolha = String.fromCodePoint(0x1F33F);
 console.log("Teste dos emojis:", emojiSorriso, emojiFolha);
 console.log("Teste da codificação:", encodeURIComponent(emojiSorriso));
 
-const mensagem = `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
+const mensagem = diferenca === 0
+    ? `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
+
+Passando para confirmar que sua manutenção de jardinagem está prevista para hoje! ${emojiFolha}
+
+Nossa equipe está se organizando para realizar o serviço e deixar seu jardim bonito e bem cuidado.
+
+Qualquer necessidade de ajuste, é só nos avisar!
+
+Agradecemos pela preferência.
+Matiazzi Paisagismo e Jardinagem.`
+    : `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
 
 Passando para avisar que sua manutenção de jardinagem está próxima do vencimento.
 
@@ -577,7 +587,7 @@ Se precisar ajustar a data, é só nos avisar!
 Agradecemos pela preferência.
 Matiazzi Paisagismo e Jardinagem.`;
 
-    const link = `https://api.whatsapp.com/send?phone=${telefone}&text=${encodeURIComponent(mensagem)}`;
+const link = `https://api.whatsapp.com/send?phone=${telefone}&text=${encodeURIComponent(mensagem)}`;
 
 console.log("Mensagem completa:", mensagem);
 console.log("Link gerado:", link);
@@ -3959,3 +3969,61 @@ inputFotoPerfil.addEventListener("change", async function () {
 
     alert("Foto de perfil salva com sucesso!");
 });
+
+
+// EXCLUIR CONTA PERMANENTEMENTE
+
+const botaoExcluirConta = document.getElementById("botao-excluir-conta");
+
+if (botaoExcluirConta) {
+
+    botaoExcluirConta.addEventListener("click", async () => {
+
+        const confirmacao = prompt(
+            'Esta ação é permanente. Para confirmar, digite EXCLUIR:'
+        );
+
+        if (confirmacao !== "EXCLUIR") {
+            alert("Exclusão cancelada.");
+            return;
+        }
+
+        botaoExcluirConta.disabled = true;
+        botaoExcluirConta.textContent = "Excluindo conta...";
+
+        try {
+
+            const { data, error } =
+                await window.supabaseClient.functions.invoke("excluir-conta");
+
+            if (error) throw error;
+
+            if (!data || !data.success) {
+                throw new Error(data?.error || "Não foi possível excluir a conta.");
+            }
+
+            // Limpar dados locais do aplicativo
+            localStorage.removeItem("matiazzi-clientes");
+            localStorage.removeItem("matiazzi-agendamentos");
+            localStorage.removeItem("matiazzi-orcamentos");
+            localStorage.removeItem("matiazzi-despesas");
+
+            alert("Sua conta foi excluída permanentemente.");
+
+            window.location.reload();
+
+        } catch (error) {
+
+            console.error("Erro ao excluir conta:", error);
+
+            alert("Não foi possível excluir sua conta: " + error.message);
+
+            botaoExcluirConta.disabled = false;
+            botaoExcluirConta.textContent =
+                "Excluir minha conta permanentemente";
+
+        }
+
+    });
+
+}

@@ -2898,3 +2898,40 @@ body {
 .input-foto-oculto {
     display: none;
 }
+
+
+/* ZONA DE EXCLUSÃO DA CONTA */
+
+.conta-excluir-card {
+    margin-top: 25px;
+    padding: 25px;
+    background: #fff5f5;
+    border: 1px solid #fecaca;
+    border-radius: 16px;
+}
+
+.conta-excluir-card h2 {
+    color: #b91c1c;
+    margin-bottom: 10px;
+}
+
+.conta-excluir-card p {
+    color: #7f1d1d;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.botao-excluir-conta {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-excluir-conta:hover {
+    background: #b91c1c;
+}
