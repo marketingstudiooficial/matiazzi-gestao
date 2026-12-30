@@ -606,7 +606,6 @@ menuClientes.addEventListener("click", function(event) {
     areaOrcamentos.classList.add("tela-oculta");
     areaCobrancas.classList.add("tela-oculta");
     areaMinhaConta.classList.add("tela-oculta");
-    areaOrcamentos.classList.add("tela-oculta");
 
     menuVisaoGeral.classList.remove("ativo");
     menuAgendamentos.classList.remove("ativo");
@@ -793,31 +792,6 @@ menuCobrancas.addEventListener("click", function(event) {
 });
 
 menuCobrancas.classList.add("ativo");
-});
-
-menuOrcamentos.addEventListener("click", function(event) {
-    event.preventDefault();
-
-    areaVisaoGeral.classList.add("tela-oculta");
-    areaClientes.classList.add("tela-oculta");
-    areaAgendamentos.classList.add("tela-oculta");
-    areaMinhaConta.classList.add("tela-oculta");
-    areaFinanceiro.classList.add("tela-oculta");
-    document.getElementById("area-cobrancas").classList.add("tela-oculta");
-
-    areaOrcamentos.classList.remove("tela-oculta");
-    areaHistorico.classList.add("tela-oculta");
-
-    carregarClientesOrcamento();
-
-   mostrarOrcamentos();
-
-document.querySelectorAll(".sidebar nav a").forEach(item => {
-    item.classList.remove("ativo");
-});
-
-menuOrcamentos.classList.add("ativo");
-
 });
 
 
@@ -3903,3 +3877,14 @@ async function sairDaConta() {
 
     console.log("Sessão encerrada com sucesso.");
 }
+
+const inputFotoPerfil = document.getElementById("input-foto-perfil");
+const fotoPerfilConta = document.getElementById("foto-perfil-conta");
+
+inputFotoPerfil.addEventListener("change", function () {
+    const arquivo = inputFotoPerfil.files[0];
+
+    if (arquivo) {
+        fotoPerfilConta.src = URL.createObjectURL(arquivo);
+    }
+});

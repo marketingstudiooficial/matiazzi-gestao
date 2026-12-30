@@ -2683,6 +2683,13 @@ body {
     margin-bottom: 20px;
 }
 
+.conta-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .conta-avatar span {
     font-size: 45px;
 }
