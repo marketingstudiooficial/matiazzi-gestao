@@ -794,6 +794,24 @@ menuCobrancas.addEventListener("click", function(event) {
 menuCobrancas.classList.add("ativo");
 });
 
+// NAVEGAÇÃO PARA ORÇAMENTOS
+
+menuOrcamentos.addEventListener("click", function(event) {
+    event.preventDefault();
+
+    document.querySelectorAll(".sidebar nav a").forEach(item => {
+        item.classList.remove("ativo");
+    });
+
+    document.querySelectorAll(".painel").forEach(tela => {
+        tela.classList.add("tela-oculta");
+    });
+
+    areaOrcamentos.classList.remove("tela-oculta");
+    menuOrcamentos.classList.add("ativo");
+
+    mostrarOrcamentos();
+});
 
 // CARREGAR CLIENTES NO FORMULÁRIO DE AGENDAMENTO
 
@@ -3515,6 +3533,11 @@ async function mostrarDadosMinhaConta() {
 
     const nome = data.user.user_metadata?.full_name || "Nome não informado";
     const email = data.user.email || "E-mail não informado";
+    const foto = data.user.user_metadata?.foto_perfil;
+
+if (foto) {
+    document.getElementById("foto-perfil-conta").src = foto;
+}
 
     document.getElementById("nome-usuario-conta").textContent = nome;
     document.getElementById("novo-nome-conta").value = nome === "Nome não informado" ? "" : nome;
@@ -3881,10 +3904,53 @@ async function sairDaConta() {
 const inputFotoPerfil = document.getElementById("input-foto-perfil");
 const fotoPerfilConta = document.getElementById("foto-perfil-conta");
 
-inputFotoPerfil.addEventListener("change", function () {
+inputFotoPerfil.addEventListener("change", async function () {
     const arquivo = inputFotoPerfil.files[0];
 
-    if (arquivo) {
-        fotoPerfilConta.src = URL.createObjectURL(arquivo);
+    if (!arquivo) return;
+
+    const { data: usuarioData } =
+        await window.supabaseClient.auth.getUser();
+
+    const usuario = usuarioData.user;
+
+    if (!usuario) {
+        alert("Faça login novamente.");
+        return;
     }
+
+    const extensao = arquivo.name.split(".").pop();
+
+    const caminho = usuario.id + "/" + Date.now() + "." + extensao;
+
+    const { error } = await window.supabaseClient
+        .storage
+        .from("fotos-perfil")
+        .upload(caminho, arquivo);
+
+    if (error) {
+        alert("Erro ao enviar foto: " + error.message);
+        return;
+    }
+
+    const { data } = window.supabaseClient
+        .storage
+        .from("fotos-perfil")
+        .getPublicUrl(caminho);
+
+    const { error: erroPerfil } =
+        await window.supabaseClient.auth.updateUser({
+            data: {
+                foto_perfil: data.publicUrl
+            }
+        });
+
+    if (erroPerfil) {
+        alert("Erro ao salvar perfil: " + erroPerfil.message);
+        return;
+    }
+
+    fotoPerfilConta.src = data.publicUrl;
+
+    alert("Foto de perfil salva com sucesso!");
 });

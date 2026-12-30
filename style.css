@@ -2875,3 +2875,26 @@ body {
         padding: 25px 20px;
     }
 }
+
+
+.botao-foto-perfil {
+    display: inline-block;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: white;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+    transition: 0.3s;
+}
+
+.botao-foto-perfil:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.35);
+}
+
+.input-foto-oculto {
+    display: none;
+}
