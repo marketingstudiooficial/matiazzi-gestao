@@ -625,6 +625,9 @@ menuVisaoGeral.addEventListener("click", function(event) {
     event.preventDefault();
 
     areaVisaoGeral.classList.remove("tela-oculta");
+    areaVisaoGeral.querySelectorAll(".painel").forEach(tela => {
+    tela.classList.remove("tela-oculta");
+});
     areaFinanceiro.classList.add("tela-oculta");
     areaOrcamentos.classList.add("tela-oculta");
     document.getElementById("area-cobrancas").classList.add("tela-oculta");
@@ -657,6 +660,9 @@ menuMinhaConta.addEventListener("click", function(event) {
     event.preventDefault();
 
     areaVisaoGeral.classList.add("tela-oculta");
+    areaVisaoGeral.querySelectorAll(".painel").forEach(tela => {
+    tela.classList.add("tela-oculta");
+});
     areaClientes.classList.add("tela-oculta");
     areaHistorico.classList.add("tela-oculta");
     areaAgendamentos.classList.add("tela-oculta");
