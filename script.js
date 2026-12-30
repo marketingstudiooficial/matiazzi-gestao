@@ -364,6 +364,7 @@ async function excluirCliente(indice) {
 
 
 
+
 function mostrarManutencoesProximas() {
     const lista = document.getElementById("lista-manutencoes-proximas");
 
@@ -376,7 +377,7 @@ function mostrarManutencoesProximas() {
 
         if (cliente.tipo === "Avulso") return;
 
-        // Primeiro, procura agendamentos futuros confirmados ou agendados.
+        // Procura agendamento futuro.
         const proximoAgendamento = agendamentos
             .filter(a =>
                 a.cliente === cliente.nome &&
@@ -385,6 +386,7 @@ function mostrarManutencoesProximas() {
             )
             .sort((a, b) => a.data.localeCompare(b.data))[0];
 
+        // AVISO 1: SERVIÇO JÁ AGENDADO
         if (proximoAgendamento) {
             const data = new Date(proximoAgendamento.data + "T12:00:00");
 
@@ -392,24 +394,19 @@ function mostrarManutencoesProximas() {
                 (data - hoje) / (1000 * 60 * 60 * 24)
             );
 
-            if (diferenca <= 10) {
+            if (diferenca >= 1 && diferenca <= 5) {
                 manutencoes.push({
                     cliente: cliente.nome,
                     data: data,
                     diferenca: diferenca,
-                    agendado: true
+                    tipoAviso: "agendado"
                 });
             }
 
             return;
         }
 
-        // Se não houver agendamento futuro, calcula pela última manutenção concluída.
-        console.log("Cliente analisado:", cliente.nome, cliente.tipo);
-
-console.log("Agendamentos encontrados:", agendamentos.filter(a =>
-    a.cliente === cliente.nome
-));
+        // AVISO 2: MANUTENÇÃO PERIÓDICA A VENCER
         const historico = agendamentos
             .filter(a =>
                 a.cliente === cliente.nome &&
@@ -428,18 +425,20 @@ console.log("Agendamentos encontrados:", agendamentos.filter(a =>
             proximaData.setMonth(proximaData.getMonth() + 1);
         } else if (cliente.tipo === "A cada 45 dias") {
             proximaData.setDate(proximaData.getDate() + 45);
+        } else {
+            return;
         }
 
         const diferenca = Math.round(
             (proximaData - hoje) / (1000 * 60 * 60 * 24)
         );
 
-        if (diferenca <= 10) {
+        if (diferenca >= 1 && diferenca <= 5) {
             manutencoes.push({
                 cliente: cliente.nome,
                 data: proximaData,
                 diferenca: diferenca,
-                agendado: false
+                tipoAviso: "periodico"
             });
         }
     });
@@ -449,36 +448,38 @@ console.log("Agendamentos encontrados:", agendamentos.filter(a =>
     lista.innerHTML = "";
 
     if (manutencoes.length === 0) {
-        lista.innerHTML = "<p>Nenhuma manutenção próxima.</p>";
+        lista.innerHTML = "<p>Nenhum lembrete para os próximos 5 dias.</p>";
         return;
     }
 
     manutencoes.forEach(item => {
 
-        let mensagem;
+        const agendado = item.tipoAviso === "agendado";
 
-        if (item.agendado) {
-            mensagem = "Serviço já agendado";
-        } else if (item.diferenca < 0) {
-            mensagem = `Atrasada há ${Math.abs(item.diferenca)} dia(s)`;
-        } else if (item.diferenca === 0) {
-            mensagem = "Manutenção prevista para hoje";
-        } else {
-            mensagem = `Faltam ${item.diferenca} dia(s)`;
-        }
+        const mensagem = agendado
+            ? "Atendimento agendado para daqui a 5 dias"
+            : "Manutenção periódica vence daqui a 5 dias";
 
         lista.innerHTML += `
             <div class="card" style="margin-top: 15px;">
                 <h3>${item.cliente}</h3>
-                <p>Próxima manutenção:
+
+                <p>Data:
                 ${item.data.toLocaleDateString("pt-BR")}</p>
-                <p class="${item.diferenca < 0 ? 'manutencao-atrasada' : 'manutencao-em-dia'}">
-    <strong>${mensagem}</strong>
-</p>
-<button onclick='avisarManutencaoWhatsApp(${JSON.stringify(item.cliente)}, ${item.diferenca})'>
-    Avisar pelo WhatsApp
-</button>
-                ${!item.agendado ? `
+
+                <p class="manutencao-em-dia">
+                    <strong>${mensagem}</strong>
+                </p>
+
+                <button onclick='avisarManutencaoWhatsApp(
+                    ${JSON.stringify(item.cliente)},
+                    "${item.tipoAviso}",
+                    "${item.data.getFullYear()}-${String(item.data.getMonth() + 1).padStart(2, "0")}-${String(item.data.getDate()).padStart(2, "0")}"
+                )'>
+                    Avisar pelo WhatsApp
+                </button>
+
+                ${!agendado ? `
                     <button onclick="agendarProximaManutencao('${item.cliente}')">
                         Agendar próxima manutenção
                     </button>
@@ -487,6 +488,7 @@ console.log("Agendamentos encontrados:", agendamentos.filter(a =>
         `;
     });
 }
+
 
 mostrarClientes();
 
@@ -545,7 +547,8 @@ mostrarClientes();
 
 // AVISAR CLIENTE PELO WHATSAPP
 
-function avisarManutencaoWhatsApp(nomeCliente, diferenca) {
+
+function avisarManutencaoWhatsApp(nomeCliente, tipoAviso, data) {
 
     const cliente = clientes.find(c => c.nome === nomeCliente);
 
@@ -560,40 +563,47 @@ function avisarManutencaoWhatsApp(nomeCliente, diferenca) {
         telefone = "55" + telefone;
     }
 
+    const dataFormatada = new Date(data + "T12:00:00")
+        .toLocaleDateString("pt-BR");
+
     const emojiSorriso = String.fromCodePoint(0x1F60A);
-const emojiFolha = String.fromCodePoint(0x1F33F);
-console.log("Teste dos emojis:", emojiSorriso, emojiFolha);
-console.log("Teste da codificação:", encodeURIComponent(emojiSorriso));
+    const emojiFolha = String.fromCodePoint(0x1F33F);
 
-const mensagem = diferenca === 0
-    ? `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
+    let mensagem;
 
-Passando para confirmar que sua manutenção de jardinagem está prevista para hoje! ${emojiFolha}
+    if (tipoAviso === "agendado") {
 
-Nossa equipe está se organizando para realizar o serviço e deixar seu jardim bonito e bem cuidado.
+        mensagem = `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
 
-Qualquer necessidade de ajuste, é só nos avisar!
+Estamos passando para lembrar que seu atendimento com a Matiazzi Paisagismo está chegando!
 
-Agradecemos pela preferência.
-Matiazzi Paisagismo e Jardinagem.`
-    : `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
+Seu serviço está agendado para ${dataFormatada}.
 
-Passando para avisar que sua manutenção de jardinagem está próxima do vencimento.
-
-Gostaríamos de confirmar a próxima visita para manter seu jardim sempre bonito e bem cuidado. ${emojiFolha}
-
-Se precisar ajustar a data, é só nos avisar!
+Estamos ansiosos para cuidar do seu jardim! ${emojiFolha}
 
 Agradecemos pela preferência.
 Matiazzi Paisagismo e Jardinagem.`;
 
-const link = `https://api.whatsapp.com/send?phone=${telefone}&text=${encodeURIComponent(mensagem)}`;
+    } else {
 
-console.log("Mensagem completa:", mensagem);
-console.log("Link gerado:", link);
+        mensagem = `Olá, ${cliente.nome}! Tudo bem? ${emojiSorriso}
 
-window.open(link, "_blank");
+Estamos passando para avisar que está chegando o período da sua próxima manutenção de jardinagem.
+
+A previsão para sua próxima manutenção é ${dataFormatada}.
+
+Gostaríamos de saber se deseja agendar uma nova visita para manter seu jardim sempre bonito e bem cuidado! ${emojiFolha}
+
+Ficaremos felizes em atendê-lo novamente!
+
+Matiazzi Paisagismo e Jardinagem.`;
+    }
+
+    const link = `https://api.whatsapp.com/send?phone=${telefone}&text=${encodeURIComponent(mensagem)}`;
+
+    window.open(link, "_blank");
 }
+
 
 // NAVEGAÇÃO ENTRE TELAS
 
